@@ -1,0 +1,31 @@
+{
+  "instructors": [
+    {
+    "id": 1,
+    "name": "Amanuel Bekele",
+    "email": "amanuel.bekele@example.com",
+    "phone": "+251-911-000001",
+    "specialization": "Frontend",
+    "image": "assets/person_1.png",
+    "bio": "Frontend engineer focused on React, performance, and UI accessibility."
+  },
+  {
+    "id": 2,
+    "name": "Selam Fikir",
+    "email": "selam.fikir@example.com",
+    "phone": "+251-922-000002",
+    "specialization": "Backend",
+    "image": "assets/person_2.png",
+    "bio": "Backend developer specializing in Node.js, databases, and APIs."
+  },
+  {
+    "id": 3,
+    "name": "Kebede Alemu",
+    "email": "kebede.alemu@example.com",
+    "phone": "+251-933-000003",
+    "specialization": "Fullstack",
+    "image": "assets/person_3.png",
+    "bio": "Fullstack mentor with experience across frontend, backend and DevOps."
+  }
+]
+}

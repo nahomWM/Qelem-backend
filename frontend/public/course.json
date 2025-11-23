@@ -1,0 +1,53 @@
+{
+  "courses": [
+    {
+      "id": 1,
+      "type": "website",
+      "image": "assets/introToWeb.png",
+      "title": "Intro to web Development",
+      "description": "Learn the basics of creating websites from scratch. This course covers HTML, CSS, and JavaScript to help you build and style interactive web pages. Perfect for beginners starting their journey in tech.",
+      "duration": "3 month | Free",
+      "certification": "certification"
+    },
+    {
+      "id": 2,
+      "type": "website",
+      "image": "https://wallpaperaccess.com/full/12249962.jpg",
+      "title": "Frontend web Development",
+      "description": "Learn the basics of creating websites from scratch. This course covers HTML, CSS, and JavaScript to help you build and style interactive web pages. Perfect for beginners starting their journey in tech.",
+      "duration": "3 month",
+      "certification": "certification"
+    },
+    {
+      "id": 3,
+      "type": "website",
+      "image": "assets/backend.png",
+      "title": "Backend Web Development",
+      "description": "Learn the basics of creating websites from scratch. This course covers HTML, CSS, and JavaScript to help you build and style interactive web pages. Perfect for beginners starting their journey in tech.",
+      "duration": "4 month",
+      "certification": "certification"
+    },
+    {
+      "id": 4,
+      "type": "website",
+      "image": "assets/fullstack.png",
+      "title": "Fullstack Web Development",
+      "description": "Learn the basics of creating websites from scratch. This course covers HTML, CSS, and JavaScript to help you build and style interactive web pages. Perfect for beginners starting their journey in tech.",
+      "duration": "7 month",
+      "certification": "certification"
+    }
+  ],
+
+  "featured_courses": [
+    {
+      "id": 1,
+      "type": "website",
+      "image": "assets/graphicDesign.png",
+      "title": "Graphic Designing",
+      "description": "Learn the basics of creating websites from scratch. This course covers HTML, CSS, and JavaScript to help you build and style interactive web pages. Perfect for beginners starting their journey in tech.",
+      "duration": "3 month",
+      "employment_rate": "87%",
+      "certification": "Verified"
+    }
+  ]
+}
