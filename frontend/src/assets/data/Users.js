@@ -29,6 +29,7 @@ export const users = [
   {
     id: 2,
     role: "instructor",
+    assigned_course_id : "1",
     name: "Daniel Kassaw",
     email: "daniel.kassaw@example.com",
     phone: "0911223344",

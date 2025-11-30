@@ -85,6 +85,7 @@ export const students = [
       },
       {
         id : 2,
+        course_id: 3,
         course_name : "backend",
         progress: 10,
         price: 600,
@@ -261,6 +262,7 @@ export const students = [
   {
     id: 4,
     role: 'instructor',
+    assigned_course_id : "2",
     first_name: "Nahom",
     last_name: "Weldemedhn",
     email_address: "abel.mekonnen@example.com",
@@ -272,7 +274,7 @@ export const students = [
     enrolled: true,
     registration_date: "12/10/2022",
     profile: {
-      photo: assets.p2,
+      photo: assets.p4,
       
     },
   }
