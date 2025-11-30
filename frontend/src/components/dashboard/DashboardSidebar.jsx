@@ -44,9 +44,8 @@ const DashboardSidebar = ({ role, collapsed, setCollapsed, showSidebar, setShowS
       { label: "Manage Users", path: "/dashboard/admin/manage-users", icon: <Users size={20} /> },
       { label: "Manage Courses", path: "/dashboard/admin/manage-courses", icon: <Library size={20} /> },
       { label: "Manage Testimonies", path: "/dashboard/admin/manage-testimonials", icon: <MessageCircle size={20} /> },
-      { label: "Manage Events", path: "/dashboard/admin/events", icon: <CalendarDays size={20} /> },
+      { label: "Manage Events", path: "/dashboard/admin/manage-events", icon: <CalendarDays size={20} /> },
       { label: "Transactions", path: "/dashboard/admin/transactions", icon: <CreditCard size={20} /> },
-      { label: "Settings", path: "/dashboard/admin/settings", icon: <Settings size={20} /> },
       { label: "Profile", path: "/dashboard/admin/profile", icon: <User size={20} /> },
     ],
   };

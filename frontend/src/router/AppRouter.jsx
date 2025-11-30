@@ -40,6 +40,8 @@ import ManageTestimonials from "../pages/admin/ManageTestimonials";
 import { useUser } from "../context/UserContext";
 import CourseContent from "../pages/student/CourseContent";
 import AdminProfile from "../pages/admin/AdminProfile";
+import ManageEvents from "../pages/admin/ManageEvents";
+import Transactions from "../pages/admin/Transactions";
 
 const AppRouter = () => {
    const { user, logoutUser } = useUser();
@@ -95,6 +97,8 @@ const AppRouter = () => {
     { path: "admin/profile", element: <AdminProfile /> },
     { path: "admin/manage-courses", element: <ManageCourses /> },
     { path: "admin/manage-users", element: <ManageUsers /> },
+    { path: "admin/manage-events", element: <ManageEvents /> },
+    { path: "admin/transactions", element: <Transactions /> },
     { path: "admin/manage-testimonials", element: <ManageTestimonials /> },
   ],
 },
