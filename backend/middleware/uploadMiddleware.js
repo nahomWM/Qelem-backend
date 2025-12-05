@@ -2,43 +2,44 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-// Ensure upload directory exists
-const uploadDir = 'uploads/receipts';
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-// Configure storage
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, uploadDir);
-    },
-    filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, 'receipt-' + uniqueSuffix + path.extname(file.originalname));
+const createUploadMiddleware = (subDir, allowedTypesRegex, fileSizeLimit = 5 * 1024 * 1024) => {
+    // Ensure upload directory exists
+    const uploadDir = `uploads/${subDir}`;
+    if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
     }
-});
 
-// File filter - only allow images and PDFs
-const fileFilter = (req, file, cb) => {
-    const allowedTypes = /jpeg|jpg|png|pdf/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype);
+    // Configure storage
+    const storage = multer.diskStorage({
+        destination: (req, file, cb) => {
+            cb(null, uploadDir);
+        },
+        filename: (req, file, cb) => {
+            const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+            cb(null, `${subDir.replace('/', '-')}-${uniqueSuffix}${path.extname(file.originalname)}`);
+        }
+    });
 
-    if (mimetype && extname) {
-        return cb(null, true);
-    } else {
-        cb(new Error('Only images (JPEG, JPG, PNG) and PDF files are allowed'));
-    }
+    // File filter
+    const fileFilter = (req, file, cb) => {
+        const extname = allowedTypesRegex.test(path.extname(file.originalname).toLowerCase());
+        const mimetype = allowedTypesRegex.test(file.mimetype);
+
+        if (mimetype && extname) {
+            return cb(null, true);
+        } else {
+            cb(new Error(`Invalid file type. Allowed types: ${allowedTypesRegex}`));
+        }
+    };
+
+    // Create multer upload instance
+    return multer({
+        storage: storage,
+        limits: {
+            fileSize: fileSizeLimit
+        },
+        fileFilter: fileFilter
+    });
 };
 
-// Create multer upload instance
-const upload = multer({
-    storage: storage,
-    limits: {
-        fileSize: 5 * 1024 * 1024 // 5MB limit
-    },
-    fileFilter: fileFilter
-});
-
-module.exports = upload;
+module.exports = createUploadMiddleware;

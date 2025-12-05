@@ -16,6 +16,7 @@ const getUserProfile = asyncHandler(async (req, res) => {
             phoneNumber: user.phoneNumber,
             educationLevel: user.educationLevel,
             profile: user.profile,
+            verificationDocuments: user.verificationDocuments,
         });
     } else {
         res.status(404);
@@ -41,6 +42,10 @@ const updateUserProfile = asyncHandler(async (req, res) => {
             user.profile = { ...user.profile, ...req.body.profile };
         }
 
+        if (req.body.verificationDocuments) {
+            user.verificationDocuments = req.body.verificationDocuments;
+        }
+
         const updatedUser = await user.save();
 
         res.json({
@@ -53,6 +58,7 @@ const updateUserProfile = asyncHandler(async (req, res) => {
             phoneNumber: updatedUser.phoneNumber,
             educationLevel: updatedUser.educationLevel,
             profile: updatedUser.profile,
+            verificationDocuments: updatedUser.verificationDocuments,
             token: generateToken(updatedUser._id),
         });
     } else {

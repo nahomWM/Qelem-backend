@@ -3,6 +3,12 @@ const mongoose = require('mongoose');
 const topicSchema = mongoose.Schema({
     title: { type: String, required: true },
     description: { type: String },
+    videoUrl: { type: String }, // URL to the uploaded video
+    resources: [{
+        title: { type: String },
+        url: { type: String },
+        type: { type: String } // e.g., 'pdf', 'zip'
+    }],
     completed: { type: Boolean, default: false }, // For tracking in enrollment, but defined here for structure
 });
 

@@ -45,6 +45,7 @@ const userSchema = mongoose.Schema(
             linkedin: String,
             github: String,
         },
+        verificationDocuments: [String], // URLs to uploaded verification documents
     },
     {
         timestamps: true,
