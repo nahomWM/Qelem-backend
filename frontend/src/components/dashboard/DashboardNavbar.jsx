@@ -42,8 +42,8 @@ const DashboardNavbar = ({ user, role, setShowSidebar, handleLogout }) => {
 
       {/* Logo */}
       <div className="flex items-center gap-3">
-        <img src={assets.logo} alt="logo" className="w-10 h-10 rounded-full" />
-        <h2 className="hidden md:block font-semibold text-xl text-[#0b4e4e]">Qelem Tech</h2>
+        {/* <img src={assets.logo} alt="logo" className="w-10 h-10 rounded-full" /> */}
+        {/* <h2 className="hidden md:block font-semibold text-xl text-[#0b4e4e]">Qelem Tech</h2> */}
       </div>
 
       {/* Right Side Actions */}

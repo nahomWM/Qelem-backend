@@ -43,6 +43,7 @@ import AdminProfile from "../pages/admin/AdminProfile";
 import ManageEvents from "../pages/admin/ManageEvents";
 import Transactions from "../pages/admin/Transactions";
 import Students from "../pages/instructor/Students";
+import AssignmentReview from "../pages/instructor/AssignmentReview";
 
 const AppRouter = () => {
    const { user, logoutUser } = useUser();
@@ -91,8 +92,11 @@ const AppRouter = () => {
     { path: "instructor/profile", element: <Profile /> },
     { path: "instructor/manage-students", element: <ManageStudents /> },
     { path: "instructor/upload-courses", element: <UploadCourses /> },
-    { path: "instructor/students", element: <Students /> },
+    { path: "instructor/students", element: <ManageStudents /> },
     { path: "instructor/my-courses", element: <MyCourses /> },
+    { path: "instructor/assignments", element: <AssignmentReview /> },
+
+
 
     // Admin routes
     { path: "admin", element: <AdminDashboard /> },

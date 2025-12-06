@@ -1,0 +1,40 @@
+// assets/data/studentsData.js
+
+export const studentsData = [
+  {
+    id: 1,
+    name: "Abel Mekonnen",
+    email: "abel@example.com",
+    course: "Fullstack Development",
+    currentTerm: 2,
+    totalTerms: 6,
+    progress: 35,
+    assignmentsPending: 1,
+    projectsPending: 1,
+    status: "Active",
+  },
+  {
+    id: 2,
+    name: "Sara Kebede",
+    email: "sara@example.com",
+    course: "UI/UX Design",
+    currentTerm: 1,
+    totalTerms: 5,
+    progress: 20,
+    assignmentsPending: 0,
+    projectsPending: 1,
+    status: "Active",
+  },
+  {
+    id: 3,
+    name: "Miki Tesfaye",
+    email: "miki@example.com",
+    course: "Python Backend",
+    currentTerm: 3,
+    totalTerms: 6,
+    progress: 50,
+    assignmentsPending: 2,
+    projectsPending: 0,
+    status: "Inactive",
+  },
+];

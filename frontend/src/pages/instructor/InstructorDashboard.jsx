@@ -1,81 +1,40 @@
-import React, { useEffect, useState } from "react";
-import { useUser } from "../../context/UserContext";
-import { students as users } from "../../assets/data/students";
-import { course as courses } from "../../assets/data/course";
+import ActivityItem from "../../components/dashboard/instructor/ActivityItem";
+import StatCard from "../../components/dashboard/instructor/StatCard";
+import TermChart from "../../components/dashboard/instructor/TermChart";
+import { dashboardStats, recentActivity, termCompletionData } from "../../assets/data/instructorDashboard";
+
 
 const InstructorDashboard = () => {
-  const { user } = useUser(); // contains { id, role }
-
-  const [instructor, setInstructor] = useState(null);
-  const [assignedCourse, setAssignedCourse] = useState(null);
-
-  // 🚀 Step 1: find instructor using logged-in user ID
-  useEffect(() => {
-    if (!user) return;
-
-    // ONLY match by ID
-    const found = users.find((u) => u.id === user.id);
-
-    if (found && found.role === "instructor") {
-      setInstructor(found);
-    }
-  }, [user]);
-
-  // 🚀 Step 2: get the instructor's assigned course
-  useEffect(() => {
-    if (!instructor) return;
-
-    const courseId = parseInt(instructor.assigned_course_id);
-    const foundCourse = courses.find((c) => c.id === courseId);
-
-    setAssignedCourse(foundCourse || null);
-  }, [instructor]);
-
-  console.log(instructor);
-  
-
-  // ⛔ User not loaded yet
-  if (!user) {
-    return <div className="p-6 text-gray-600">Loading...</div>;
-  }
-
-  // ❌ Not instructor
-  if (user.role !== "instructor") {
-    return (
-      <div className="p-6 text-red-600 font-semibold">
-        Access Denied — You are not an instructor.
-      </div>
-    );
-  }
-
-  // ⛔ Instructor profile not found
-  if (!instructor) {
-    return (
-      <div className="p-6 text-gray-600">
-        Instructor profile not found in users.js
-      </div>
-    );
-  }
-
   return (
-    <div className="p-6 bg-gray-100 min-h-screen">
-      <h1 className="text-3xl font-bold mb-6">
-        Welcome, {instructor.name}
-      </h1>
+    <div className="p-6 space-y-6">
 
-      {/* Assigned Course */}
-      {!assignedCourse ? (
-        <p className="text-gray-600 text-lg">
-          No course assigned to you yet.
-        </p>
-      ) : (
-        <div className="bg-white shadow-md p-6 rounded-xl">
-          <h2 className="text-2xl font-semibold mb-2">
-            {assignedCourse.title}
-          </h2>
-          <p className="text-gray-600">{assignedCourse.description}</p>
+      {/* Page Title */}
+      <h1 className="text-2xl font-semibold text-gray-800">Instructor Dashboard</h1>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <StatCard title="Total Students" value={dashboardStats.totalStudents} />
+        <StatCard title="Pending Reviews" value={dashboardStats.pendingReviews} />
+        <StatCard title="Waiting for Unlock" value={dashboardStats.studentsWaitingUnlock} />
+        <StatCard title="Inactive Students" value={dashboardStats.inactiveStudents} />
+      </div>
+
+      {/* Charts */}
+      <div className="bg-white p-6 rounded-xl shadow">
+        <h2 className="text-lg font-semibold mb-4">Term Completion Overview</h2>
+        <TermChart data={termCompletionData} />
+      </div>
+
+      {/* Recent Activity */}
+      <div className="bg-white p-6 rounded-xl shadow">
+        <h2 className="text-lg font-semibold mb-4">Recent Activity</h2>
+        <div className="space-y-3">
+          {recentActivity.map(item => (
+            <ActivityItem key={item.id} item={item} />
+          ))}
         </div>
-      )}
+      </div>
+
     </div>
   );
 };

@@ -35,7 +35,7 @@ const DashboardSidebar = ({ role, collapsed, setCollapsed, showSidebar, setShowS
     instructor: [
       { label: "Dashboard", path: "/dashboard/instructor", icon: <Home size={20} /> },
       { label: "My Courses", path: "/dashboard/instructor/my-courses", icon: <Library size={20} /> },
-      { label: "Assignments", path: "/dashboard/instructor/upload-courses", icon: <Layers size={20} /> },
+      { label: "Assignments", path: "/dashboard/instructor/assignments", icon: <Layers size={20} /> },
       { label: "Students", path: "/dashboard/instructor/students", icon: <Users size={20} /> },
       { label: "Profile", path: "/dashboard/instructor/profile", icon: <User size={20} /> },
     ],

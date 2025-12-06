@@ -81,7 +81,7 @@ const Login = () => {
       <div className="flex-1 flex flex-col justify-center px-8 md:px-16 lg:px-24 bg-white">
         <div className="flex items-center mb-8">
           <img src={assets.logo} alt="Qelem Tech" className="h-18 w-18 mr-3" />
-          <h2 className="text-3xl md:text-5xl font-bold text-[#0b4e4e]">Qelem Technology</h2>
+          {/* <h2 className="text-3xl md:text-5xl font-bold text-[#0b4e4e]">Qelem Technology</h2> */}
         </div>
 
         <h2 className="text-xl font-bold mb-2 text-[#0b4e4e]">Login To Portal</h2>
