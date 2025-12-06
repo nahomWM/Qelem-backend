@@ -17,6 +17,16 @@ const termSchema = mongoose.Schema({
     topics: [topicSchema],
 });
 
+const projectSchema = mongoose.Schema({
+    term: { type: String }, // e.g., "Term 1"
+    name: { type: String, required: true },
+    description: { type: String },
+    project_detail: { type: String },
+    status: { type: String, enum: ['planned', 'in_progress', 'completed'], default: 'planned' },
+    skills: [String],
+    deadline: { type: Date }
+});
+
 const courseSchema = mongoose.Schema(
     {
         title: {
@@ -46,6 +56,7 @@ const courseSchema = mongoose.Schema(
             required: true,
         },
         terms: [termSchema],
+        projects: [projectSchema],
         status: {
             type: String,
             enum: ['draft', 'pending', 'approved', 'rejected'],

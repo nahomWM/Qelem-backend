@@ -95,8 +95,25 @@ const updateProgress = asyncHandler(async (req, res) => {
     res.json(enrollment);
 });
 
+// @desc    Get students enrolled in instructor's courses
+// @route   GET /api/enrollments/instructor-students
+// @access  Private/Instructor
+const getInstructorStudents = asyncHandler(async (req, res) => {
+    // Find courses taught by this instructor
+    const courses = await Course.find({ instructor: req.user._id });
+    const courseIds = courses.map(c => c._id);
+
+    // Find enrollments for these courses
+    const enrollments = await Enrollment.find({ course: { $in: courseIds } })
+        .populate('user', 'firstName lastName email profile')
+        .populate('course', 'title');
+
+    res.json(enrollments);
+});
+
 module.exports = {
     enrollCourse,
     getMyCourses,
     updateProgress,
+    getInstructorStudents,
 };
