@@ -9,9 +9,10 @@ const About_section = () => {
   const { theme } = useTheme();
 
   const cardStyle = {
-    backgroundColor: theme.colors.surface,
-    color: theme.colors.text,
+    backgroundColor: theme.colors.background,
+    color: theme.colors.nav_text,
     borderRadius: "16px",
+   
     padding: "2rem",
     height: "100%",
     boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
@@ -24,7 +25,7 @@ const About_section = () => {
   };
 
   const titleStyle = {
-    color: theme.colors.heading,
+    color: theme.colors.surface,
     fontWeight: "700",
     fontSize: "1.25rem",
     marginBottom: "0.75rem",
@@ -68,7 +69,7 @@ const About_section = () => {
         >
           {/*  Mission */}
           <motion.div variants={cardVariants} whileHover={{ y: -8 }}>
-            <div style={cardStyle}>
+            <div style={cardStyle} className="border border-gray-300">
                 
               <div style={iconStyle}><Rocket  size={40} /></div>
               <h3 style={titleStyle}>Our Mission</h3>
@@ -81,7 +82,7 @@ const About_section = () => {
 
           {/*  Vision */}
           <motion.div variants={cardVariants} whileHover={{ y: -8 }}>
-            <div style={cardStyle}>
+            <div style={cardStyle} className="border border-gray-300">
              <div style={iconStyle}><Eye  size={45} /></div>
               <h3 style={titleStyle}>Our Vision</h3>
               <p>
@@ -94,7 +95,7 @@ const About_section = () => {
 
           {/*  Values */}
           <motion.div variants={cardVariants} whileHover={{ y: -8 }}>
-            <div style={cardStyle}>
+            <div style={cardStyle} className="border border-gray-300">
              <div style={iconStyle}><Star  size={40} /></div>
               <h3 style={titleStyle}>Our Values</h3>
               <p>

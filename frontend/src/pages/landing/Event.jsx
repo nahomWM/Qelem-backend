@@ -31,7 +31,7 @@ const Event = () => {
                 key={event.id}
                 className="rounded-2xl p-8 transition hover:-translate-y-2"
                 style={{
-                  backgroundColor: theme.colors.surface,
+                  backgroundColor: theme.colors.background,
                   boxShadow: "0 15px 35px rgba(0,0,0,0.12)",
                 }}
               >

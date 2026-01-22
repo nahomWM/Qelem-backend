@@ -6,148 +6,110 @@ import { useTheme } from "../../context/ThemeContext.jsx";
 const Testimonial = () => {
   const { theme } = useTheme();
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.2 },
-    },
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 50, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.6, ease: "easeOut" },
-    },
-  };
+  // Duplicate for seamless loop
+  const items = [...testimonies, ...testimonies];
 
   return (
     <section
       id="testimonials"
-      className="lg:px-20 py-20"
-      style={{ backgroundColor: theme.colors.background }}
+      className="py-24 overflow-hidden"
+      style={{ backgroundColor: theme.colors.hero2 }}
     >
       <div className="container mx-auto px-4">
-        {/* Title */}
-        <div className="text-center mb-15">
-          <h2
-            className="text-4xl md:text-5xl font-extrabold mb-4 tracking-wide"
-            style={{ color: theme.colors.heading }}
-          >
-            Testimonials
-          </h2>
 
-          <p
-            className="max-w-2xl mx-auto text-lg"
-            style={{ color: theme.colors.text }}
+        {/* Heading */}
+        <div className="text-center mb-16">
+          <h2
+            className="text-3xl font-bold mb-3"
+            style={{ color: theme.colors.surface }}
           >
-            Necessitatibus eius consequatur ex aliquid fuga eum quidem sint
-            consectetur velit
+            Testimonials From Our Customers
+          </h2>
+          <p
+            className="text-sm"
+            style={{ color: theme.colors.nav_text }}
+          >
+            Lorem ipsum dolor sit amet elit, sed do eiusmod tempor
           </p>
         </div>
 
-        {/*  Testimonials Grid */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-        >
-          {testimonies.map((testimonie) => {
-            const isMiddle = testimonie.id === 2; //  second card
+        {/* Slider */}
+        <div className="relative">
+          <motion.div
+            className="flex gap-8"
+            animate={{ x: ["0%", "-50%"] }}
+            transition={{
+              duration: 30,
+              ease: "linear",
+              repeat: Infinity,
+            }}
+          >
+            {items.map((item, index) => {
+              const isCenter = index % testimonies.length === 1;
 
-            return (
-              <motion.div
-                key={testimonie.id}
-                variants={cardVariants}
-                whileHover={{ y: -10 }}
-                className={`rounded-2xl overflow-hidden ${
-                  isMiddle ? "lg:scale-110 z-10" : ""
-                }`}
-                style={{
-                  backgroundColor: isMiddle
-                    ? theme.colors.secondary_primary       //  different middle color
-                    : theme.colors.surface,
-                  boxShadow: isMiddle
-                    ? "0 20px 45px rgba(0,0,0,0.25)"
-                    : "0 12px 30px rgba(0,0,0,0.08)",
-                }}
-              >
-                {/*  EXTRA PADDING FOR ALL */}
-                <div className="p-10 relative">
-                  {/*  Quote Icon */}
-                  <div
-                    className="absolute top-6 right-6 text-5xl opacity-20"
-                    style={{
-                      color: isMiddle
-                        ? theme.colors.contrast
-                        : theme.colors.primary,
-                    }}
-                  >
-                    “
-                  </div>
-
-                  {/*  Comment */}
-                  <p
-                    className="text-base mb-8 leading-relaxed"
-                    style={{
-                      color: isMiddle
-                        ? theme.colors.contrast
-                        : theme.colors.text,
-                    }}
-                  >
-                    {testimonie.comment}
-                  </p>
-
-                  {/*  Client Info */}
-                  <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-full overflow-hidden border-2"
-                      style={{
-                        borderColor: isMiddle
-                          ? theme.colors.contrast
-                          : theme.colors.primary,
-                      }}
+              return (
+                <div
+                  key={index}
+                  className={`min-w-[340px] lg:min-w-[380px] rounded-2xl relative ]
+                  }`}
+                  style={{
+                    backgroundColor: "#fff",
+                    boxShadow: "0 20px 40px rgba(0,0,0,0.08)",
+                  }}
+                >
+                  <div className="p-10">
+                    {/* Quote */}
+                    <span
+                      className="absolute top-8 right-10 text-6xl font-bold"
+                      style={{ color: "#EEF1F6" }}
                     >
+                      “
+                    </span>
+
+                    {/* Title */}
+                    <h3
+                      className="text-lg font-semibold mb-4"
+                      style={{ color: theme.colors.primary }}
+                    >
+                      {item.title || "Great quality!"}
+                    </h3>
+
+                    {/* Comment */}
+                    <p
+                      className="text-sm leading-relaxed mb-10"
+                      style={{ color: theme.colors.nav_text }}
+                    >
+                      {item.comment}
+                    </p>
+
+                    {/* User */}
+                    <div className="flex items-center gap-4">
                       <img
-                        src={testimonie.image}
-                        alt={testimonie.name}
-                        className="w-full h-full object-cover"
+                        src={item.image}
+                        alt={item.name}
+                        className="w-14 h-14 rounded-full object-cover"
                       />
-                    </div>
-
-                    <div>
-                      <h3
-                        className="font-bold text-base"
-                        style={{
-                          color: isMiddle
-                            ? theme.colors.contrast
-                            : theme.colors.heading,
-                        }}
-                      >
-                        {testimonie.name}
-                      </h3>
-
-                      <span
-                        className="text-sm"
-                        style={{
-                          color: isMiddle
-                            ? theme.colors.contrast
-                            : theme.colors.text,
-                        }}
-                      >
-                        {testimonie.position}
-                      </span>
+                      <div>
+                        <h4
+                          className="font-semibold text-sm"
+                          style={{ color: theme.colors.surface }}
+                        >
+                          {item.name}
+                        </h4>
+                        <span
+                          className="text-xs"
+                          style={{ color: theme.colors.nav_text }}
+                        >
+                          {item.position}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </motion.div>
-            );
-          })}
-        </motion.div>
+              );
+            })}
+          </motion.div>
+        </div>
       </div>
     </section>
   );

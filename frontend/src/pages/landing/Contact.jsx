@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Page_Title from "../../components/landing/Page_Title";
 import { Phone, Mail, Send } from "lucide-react";
+import { useTheme } from "../../context/ThemeContext";
 
 
 const Contact = () => {
@@ -10,6 +11,8 @@ const Contact = () => {
     subject: "",
     message: "",
   });
+
+    const { theme } = useTheme();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -50,7 +53,7 @@ const Contact = () => {
       onSubmit={handleSubmit}
       className="md:mt-[-150px] contact  w-full rounded-2xl md:shadow-2xl bg-white p-3 lg:p-12 space-y-8"
     >
-      <h2 className="text-3xl font-bold text-[#0b4e4e]">Send Us a Message</h2>
+      <h2 className="text-3xl font-bold "  style={{color: theme.colors.heading}}>Send Us a Message</h2>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <input
@@ -96,7 +99,7 @@ const Contact = () => {
 
       <button
         type="submit"
-        className="w-full bg-[#0b4e4e] text-white py-4 rounded-lg font-semibold hover:bg-[#094040] transition"
+        className="w-full text-white py-4 rounded-lg font-semibold transition" style={{background: theme.colors.primary}}
       >
         Send Message
       </button>
@@ -106,11 +109,11 @@ const Contact = () => {
 
       {/*  Phone Card */}
       <div className="rounded-2xl shadow-lg p-6 bg-white flex items-center gap-4">
-        <div className="w-14 h-14 flex items-center justify-center rounded-full bg-[#0b4e4e] text-white">
+        <div className="w-14 h-14 flex items-center justify-center rounded-full  text-white" style={{color: theme.colors.primary}}>
           <Phone size={26} />
         </div>
         <div>
-          <h4 className="font-bold text-lg text-[#0b4e4e]">Phone</h4>
+          <h4 className="font-bold text-lg " style={{color: theme.colors.primary}}>Phone</h4>
           <p className="text-gray-600">+251 989 05 47 67</p>
           <p className="text-gray-600">+251 989 05 47 68</p>
         </div>
@@ -118,11 +121,11 @@ const Contact = () => {
 
       {/*  Email Card */}
       <div className="rounded-2xl shadow-lg p-6 bg-white flex items-center gap-4">
-        <div className="w-14 h-14 flex items-center justify-center rounded-full bg-[#0b4e4e] text-white">
+        <div className="w-14 h-14 flex items-center justify-center rounded-full  text-white" style={{color: theme.colors.primary}}>
           <Mail size={26} />
         </div>
         <div>
-          <h4 className="font-bold text-lg text-[#0b4e4e]">Email</h4>
+          <h4 className="font-bold text-lg " style={{color: theme.colors.primary}}>Email</h4>
           <p className="text-gray-600">qeleminfo@gmail.com</p>
           <p className="text-gray-600">qelemcontact@gmail.com</p>
         </div>
@@ -130,11 +133,11 @@ const Contact = () => {
 
       {/*  Telegram Card */}
       <div className="rounded-2xl shadow-lg p-6 bg-white flex items-center gap-4">
-        <div className="w-14 h-14 flex items-center justify-center rounded-full bg-[#0b4e4e] text-white">
+        <div className="w-14 h-14 flex items-center justify-center rounded-full  text-white" style={{color: theme.colors.primary}}>
           <Send size={26} />
         </div>
         <div>
-          <h4 className="font-bold text-lg text-[#0b4e4e]">Telegram</h4>
+          <h4 className="font-bold text-lg " style={{color: theme.colors.primary}}>Telegram</h4>
           <p className="text-gray-600">@QelemTech</p>
         </div>
       </div>

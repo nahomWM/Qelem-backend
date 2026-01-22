@@ -30,7 +30,9 @@ const CourseDetails_section = ({ course_detail }) => {
   };
 
   return (
-    <section className="py-24 bg-gray-50">
+    <section className="py-24 "
+      style={{ background: theme.colors.background }}
+      >
       <div className="max-w-7xl mx-auto px-4">
 
         {/* TOP INFO BAR */}
@@ -72,7 +74,9 @@ const CourseDetails_section = ({ course_detail }) => {
         <div className="grid grid-cols-1   lg:grid-cols-2 gap-10 md:gap-40">
 
           {/* RIGHT SIDE — STICKY & FIRST ON MOBILE */}
-          <div className="lg:mt-[-250px]  lg:w-[92%] order-1 lg:order-2 lg:sticky lg:top-28 self-start  bg-white rounded-2xl shadow-xl lg:p-4 space-y-6">
+          <div className="lg:mt-[-250px]  lg:w-[92%] order-1 lg:order-2 lg:sticky lg:top-28 self-start rounded-2xl shadow-xl lg:p-4 space-y-6"
+              style={{ background: theme.colors.hero2 }}          
+          >
 
             <div className="relative rounded-2xl overflow-hidden shadow-lg">
               <img
@@ -97,19 +101,23 @@ const CourseDetails_section = ({ course_detail }) => {
             </div>
 
             <div className="p-4 space-y-5">
-              <h3 className="text-2xl font-bold text-gray-800">
+              <h3 className="text-2xl font-bold "
+                style={{ color: theme.colors.heading }}
+              >
                 {course_detail.name}
               </h3>
 
-              <p className="text-gray-600 text-sm leading-relaxed">
+              <p className=" text-sm leading-relaxed"
+                style={{ color: theme.colors.nav_text }}
+              >
                 {course_detail.description}
               </p>
 
-              <h6 className="font-semibold">Skills You Will Learn</h6>
+              <h6 className="font-semibold" style={{ color: theme.colors.Heading }}>Skills You Will Learn</h6>
 
               <ul className="grid grid-cols-2 gap-3 text-sm">
                 {course_detail.skills.map((skill, index) => (
-                  <li key={index} className="flex items-center gap-2 text-gray-700">
+                  <li key={index} className="flex items-center gap-2 " style={{ color: theme.colors.nav_text }}>
                     <CheckCircle2 size={16} className="text-green-600" />
                     {skill}
                   </li>
@@ -142,11 +150,15 @@ const CourseDetails_section = ({ course_detail }) => {
 
           {/* ✅ LEFT SIDE — SCROLLABLE */}
           <div className="px-3 order-2 lg:order-1 space-y-10">
-            <h2 className="text-3xl font-bold text-gray-800">
+            <h2 className="text-3xl font-bold "
+             style={{ color: theme.colors.heading }}
+            >
               Course Description
             </h2>
 
-            <p className="text-gray-600 text-sm leading-relaxed">
+            <p className="text-sm leading-relaxed"
+             style={{ color: theme.colors.nav_text }}
+            >
               {course_detail.description}
             </p>
 
@@ -157,7 +169,9 @@ const CourseDetails_section = ({ course_detail }) => {
                 "Collaborative study spaces",
                 "Advanced technology centers",
               ].map((item, i) => (
-                <li key={i} className="flex items-center gap-2 text-gray-700">
+                <li key={i} className="flex items-center gap-2 "
+                  style={{ color: theme.colors.nav_text }}
+                >
                   <CheckCircle2 size={16} className="text-green-600" />
                   {item}
                 </li>
@@ -167,10 +181,14 @@ const CourseDetails_section = ({ course_detail }) => {
             {/* FAQ SECTION */}
             <div className="mt-20">
               <div className="text-start mb-10">
-                <h2 className="text-3xl font-bold text-gray-800">
+                <h2 className="text-3xl font-bold "
+                  style={{ color: theme.colors.heading }}
+                >
                   Course Outline
                 </h2>
-                <p className="text-gray-600 mt-2">
+                <p className=" mt-2"
+                 style={{ color: theme.colors.nav_text }}
+                >
                   Necessitatibus eius consequatur ex aliquid fuga eum quidem sint
                 </p>
               </div>
@@ -179,28 +197,34 @@ const CourseDetails_section = ({ course_detail }) => {
                 {course_detail.outline.map((item) => (
                   <div
                     key={item.id}
-                    className="bg-white rounded-xl shadow p-5 cursor-pointer"
+                    className=" rounded-xl shadow p-5 cursor-pointer"
+                      style={{ background: theme.colors.hero2 }}
                   >
                     <div
                       onClick={() => toggleFAQ(item.id)}
                       className="flex items-center justify-between"
                     >
-                      <h3 className="font-semibold text-gray-800">
+                      <h3 className="font-semibold "
+                        style={{ color: theme.colors.heading }}
+                      >
                         {item.term}
                       </h3>
 
                       <ChevronRight
                         size={20}
-                        className={`transition ${
+                        style={{ color: theme.colors.heading }}
+                        className={`transition  ${
                           openId === item.id
-                            ? "rotate-90 text-green-600"
+                            ? "rotate-90 "
                             : ""
                         }`}
                       />
                     </div>
 
                     {openId === item.id && (
-                      <div className="mt-3 text-sm text-gray-600">
+                      <div className="mt-3 text-sm "
+                        style={{ color: theme.colors.nav_text }}
+                      >
                         {item.content}
                       </div>
                     )}

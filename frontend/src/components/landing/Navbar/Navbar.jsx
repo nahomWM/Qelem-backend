@@ -25,18 +25,18 @@ const Navbar = () => {
 
   return (
     <header
-      className="fixed top-4 left-0 right-0 z-50 mx-auto w-[95%] max-w-7xl rounded-2xl shadow-lg"
-      style={{ backgroundColor: theme.colors.surface }}
+      className="fixed top-4 left-0 right-0 z-50 mx-auto w-[90%] rounded-2xl shadow-lg"
+      style={{ backgroundColor: theme.colors.background }}
     >
       <div className="flex items-center justify-between px-5 py-3">
         {/*  Logo */}
         <Link to="/" className="flex items-center gap-2">
           <img src={assets.logo} alt="Logo" className="w-10 h-10" />
           <span
-            className="text-2xl font-bold"
-            style={{ color: theme.colors.heading }}
+            className="text-2xl font-semibold"
+            style={{ color: theme.colors.heading2 }}
           >
-            Qelem Tech
+          Qelem Tech
           </span>
         </Link>
 
@@ -51,7 +51,7 @@ const Navbar = () => {
                 color:
                   location.pathname === item.path
                     ? theme.colors.primary
-                    : theme.colors.text,
+                    : theme.colors.nav_text,
               }}
             >
               {item.name}

@@ -1,12 +1,14 @@
 import React from "react";
+import { useTheme } from "../../context/ThemeContext";
 
 const Page_Title = ({subtitle_description="" ,subtitile="" ,title, description }) => {
+  const { theme } = useTheme();
 return (
     <div
-      className="page-title px-5 lg:px-32  pt-32 pb-25"
+      className="page-title  px-5 lg:px-32  pt-32 pb-25"
       style={{
-        background: "linear-gradient(135deg, #0b4e4e, #2D2D49)",
-        color: "#fff",
+         backgroundColor: theme.colors.hero3,
+        color: theme.colors.contrast,
       }}
     >
       <div className=" items-center justify-center text-center container px-6">

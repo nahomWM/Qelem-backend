@@ -1,26 +1,33 @@
 import React from 'react'
 import { useTheme } from '../../context/ThemeContext';
 
-const SectionTitle = () => {
-     const { theme } = useTheme();
+const SectionTitle = ({tag, title, description}) => {
+  
+  const { theme } = useTheme();
   return (
     <div
-     style={{ backgroundColor: theme.colors.background }}
+     style={{ backgroundColor: theme.colors.hero2 }}
     >
-      <div className="px-5 text-center ">
+      <div className="pt-22 px-6 lg:px-24 text-start ">
+
           <h2
-            className="text-4xl md:text-5xl font-extrabold mb-4 tracking-wide"
-            style={{ color: theme.colors.heading }}
+            className="text-xl md:text-2xl font-semibold mb-4 tracking-wide"
+            style={{ color: theme.colors.primary }}
           >
-            Our Courses
+            {tag}
+          </h2> 
+          <h2
+            className="text-3xl md:text-4xl font-bold mb-4 tracking-wide"
+            style={{ color: theme.colors.surface }}
+          >
+            {title}
           </h2>
 
           <p
-            className="max-w-2xl mx-auto text-lg"
-            style={{ color: theme.colors.text }}
+            className="text-lg"
+            style={{ color: theme.colors.nav_text }}
           >
-            Explore industry-ready programs designed to build real-world skills
-            and shape your future with confidence.
+           {description}
           </p>
         </div>
     </div>

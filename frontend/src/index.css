@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
 
+body {
+  font-family: "Noto Sans", "Noto Sans Ethiopic", system-ui, sans-serif;
+}
+
+
 .community-btn {
   margin-top: 2.5rem;              /* mt-10 */
   display: inline-flex;
@@ -13,6 +18,7 @@
   color: #096666;             /* PRIMARY COLOR */
   background: #ffffff;
   font-weight: 600;
+  color: #2a2b34;
 
   border: none;
   outline: none;
@@ -28,6 +34,7 @@
   color: white;             /* darker hover */
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
   transform: translateY(-2px);
+  color: #0e0e0e;
 }
 
 
