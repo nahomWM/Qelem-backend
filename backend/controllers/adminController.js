@@ -213,6 +213,20 @@ const getPaymentStats = asyncHandler(async (req, res) => {
     });
 });
 
+// @desc    Get users by role
+// @route   GET /api/admin/users/role/:role
+// @access  Private/Admin
+const getUsersByRole = asyncHandler(async (req, res) => {
+    const { role } = req.params;
+    if (!['student', 'instructor', 'admin'].includes(role)) {
+        res.status(400);
+        throw new Error('Invalid role');
+    }
+
+    const users = await User.find({ role });
+    res.json(users);
+});
+
 module.exports = {
     getDashboardStats,
     getRecentEnrollments,
@@ -221,5 +235,6 @@ module.exports = {
     updateUserRole,
     deleteUser,
     updateCourseStatus,
-    getPaymentStats
+    getPaymentStats,
+    getUsersByRole
 };

@@ -4,6 +4,6 @@ const { getEvents, createEvent, deleteEvent } = require('../controllers/eventCon
 const { protect, admin } = require('../middleware/authMiddleware');
 
 router.route('/').get(getEvents).post(protect, admin, createEvent);
-router.route('/:id').delete(protect, admin, deleteEvent);
+router.route('/:id').delete(protect, admin, deleteEvent).put(protect, admin, updateEvent);
 
 module.exports = router;

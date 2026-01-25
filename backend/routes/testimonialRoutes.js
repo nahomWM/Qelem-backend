@@ -4,6 +4,6 @@ const { getTestimonials, createTestimonial, deleteTestimonial } = require('../co
 const { protect, admin } = require('../middleware/authMiddleware');
 
 router.route('/').get(getTestimonials).post(protect, admin, createTestimonial);
-router.route('/:id').delete(protect, admin, deleteTestimonial);
+router.route('/:id').delete(protect, admin, deleteTestimonial).put(protect, admin, updateTestimonial);
 
 module.exports = router;

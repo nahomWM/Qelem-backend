@@ -25,7 +25,9 @@ const createPayment = asyncHandler(async (req, res) => {
 // @route   GET /api/payments
 // @access  Private/Admin
 const getPayments = asyncHandler(async (req, res) => {
-    const payments = await Payment.find({}).populate('user', 'username email');
+    const payments = await Payment.find({})
+        .populate('user', 'username firstName lastName email')
+        .populate('course', 'title');
     res.json(payments);
 });
 

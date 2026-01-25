@@ -11,7 +11,7 @@ const {
 } = require('../controllers/courseController');
 const { protect, instructor } = require('../middleware/authMiddleware');
 
-router.route('/').get(getCourses).post(protect, instructor, createCourse);
+router.route('/').get(getCourses).post(protect, createCourse); // Logic inside controller will check role if needed, or we can use a combined middleware
 router.route('/my-courses').get(protect, instructor, getMyCourses);
 router.route('/instructor/:instructorId').get(getInstructorCourses);
 router

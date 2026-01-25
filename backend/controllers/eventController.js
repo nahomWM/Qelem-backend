@@ -43,4 +43,29 @@ const deleteEvent = asyncHandler(async (req, res) => {
     }
 });
 
-module.exports = { getEvents, createEvent, deleteEvent };
+// @desc    Update an event
+// @route   PUT /api/events/:id
+// @access  Private/Admin
+const updateEvent = asyncHandler(async (req, res) => {
+    const { title, description, date, location, image, category, status } = req.body;
+
+    const event = await Event.findById(req.params.id);
+
+    if (event) {
+        event.title = title || event.title;
+        event.description = description || event.description;
+        event.date = date || event.date;
+        event.location = location || event.location;
+        event.image = image || event.image;
+        event.category = category || event.category;
+        event.status = status || event.status;
+
+        const updatedEvent = await event.save();
+        res.json(updatedEvent);
+    } else {
+        res.status(404);
+        throw new Error('Event not found');
+    }
+});
+
+module.exports = { getEvents, createEvent, deleteEvent, updateEvent };

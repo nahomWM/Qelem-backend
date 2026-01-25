@@ -24,6 +24,7 @@ router.get('/users/stats', getUserStats);
 router.get('/payments/stats', getPaymentStats);
 
 // User management routes
+router.get('/users/role/:role', getUsersByRole);
 router.put('/users/:id/role', updateUserRole);
 router.delete('/users/:id', deleteUser);
 

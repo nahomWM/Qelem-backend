@@ -42,4 +42,27 @@ const deleteTestimonial = asyncHandler(async (req, res) => {
     }
 });
 
-module.exports = { getTestimonials, createTestimonial, deleteTestimonial };
+// @desc    Update a testimonial
+// @route   PUT /api/testimonials/:id
+// @access  Private/Admin
+const updateTestimonial = asyncHandler(async (req, res) => {
+    const { name, role, message, image, rating } = req.body;
+
+    const testimonial = await Testimonial.findById(req.params.id);
+
+    if (testimonial) {
+        testimonial.name = name || testimonial.name;
+        testimonial.role = role || testimonial.role;
+        testimonial.message = message || testimonial.message;
+        testimonial.image = image || testimonial.image;
+        testimonial.rating = rating !== undefined ? rating : testimonial.rating;
+
+        const updatedTestimonial = await testimonial.save();
+        res.json(updatedTestimonial);
+    } else {
+        res.status(404);
+        throw new Error('Testimonial not found');
+    }
+});
+
+module.exports = { getTestimonials, createTestimonial, deleteTestimonial, updateTestimonial };
