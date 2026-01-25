@@ -1,0 +1,391 @@
+{
+	"info": {
+		"_postman_id": "qelemtech-api-collection",
+		"name": "QelemTech API",
+		"description": "Collection to test QelemTech backend. Set `baseUrl` and `token` in collection variables. After login, copy the token into `token`.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:5000/api" },
+		{ "key": "token", "value": "" },
+		{ "key": "userId", "value": "" },
+		{ "key": "courseId", "value": "" },
+		{ "key": "testimonialId", "value": "" },
+		{ "key": "paymentId", "value": "" }
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{ "key": "token", "value": "{{token}}", "type": "string" }
+		]
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login (admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const json = pm.response.json();",
+									"    if (json.token) pm.collectionVariables.set('token', json.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin\"\n}"
+						},
+						"url": "{{baseUrl}}/auth/login",
+						"description": "Login as admin. Token is saved to collection variable."
+					},
+					"response": []
+				},
+				{
+					"name": "Login (instructor)",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"instructor\",\n  \"password\": \"instructor\"\n}"
+						},
+						"url": "{{baseUrl}}/auth/login"
+					},
+					"response": []
+				},
+				{
+					"name": "Register",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"newuser\",\n  \"email\": \"newuser@example.com\",\n  \"password\": \"123456\",\n  \"firstName\": \"New\",\n  \"lastName\": \"User\",\n  \"phoneNumber\": \"0911223344\",\n  \"educationLevel\": \"university\"\n}"
+						},
+						"url": "{{baseUrl}}/auth/register"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin - Dashboard",
+			"item": [
+				{
+					"name": "Dashboard stats",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/admin/dashboard/stats",
+						"description": "Total students, instructors, courses, monthly revenue."
+					},
+					"response": []
+				},
+				{
+					"name": "Recent enrollments (10 days)",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/admin/enrollments/recent?days=10&limit=10",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "admin", "enrollments", "recent" ],
+							"query": [
+								{ "key": "days", "value": "10" },
+								{ "key": "limit", "value": "10" }
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Recent payments (10 days)",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/admin/payments/recent?days=10&limit=10",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "admin", "payments", "recent" ],
+							"query": [
+								{ "key": "days", "value": "10" },
+								{ "key": "limit", "value": "10" }
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin - Users",
+			"item": [
+				{
+					"name": "Get students",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/admin/users/role/student",
+						"description": "Name, email, phone, joined date."
+					},
+					"response": []
+				},
+				{
+					"name": "Get instructors",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/admin/users/role/instructor"
+					},
+					"response": []
+				},
+				{
+					"name": "Update user role",
+					"request": {
+						"method": "PUT",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"role\": \"instructor\"\n}"
+						},
+						"url": "{{baseUrl}}/admin/users/{{userId}}/role"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete user",
+					"request": {
+						"method": "DELETE",
+						"url": "{{baseUrl}}/admin/users/{{userId}}"
+					},
+					"response": []
+				},
+				{
+					"name": "User stats",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/admin/users/stats"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin - Courses",
+			"item": [
+				{
+					"name": "List all courses",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/admin/courses"
+					},
+					"response": []
+				},
+				{
+					"name": "Create course",
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Full Stack Dev\",\n  \"slug\": \"full-stack-dev\",\n  \"description\": \"Learn full stack development.\",\n  \"durationMonths\": 6,\n  \"courseType\": \"online\",\n  \"image\": \"\",\n  \"certification\": \"Yes\",\n  \"instructor\": \"{{userId}}\",\n  \"price\": 5000\n}"
+						},
+						"url": "{{baseUrl}}/admin/courses",
+						"description": "Set userId to an instructor _id from Get instructors."
+					},
+					"response": []
+				},
+				{
+					"name": "Update course",
+					"request": {
+						"method": "PUT",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Updated Title\",\n  \"courseType\": \"hybrid\",\n  \"certification\": \"Yes\"\n}"
+						},
+						"url": "{{baseUrl}}/admin/courses/{{courseId}}"
+					},
+					"response": []
+				},
+				{
+					"name": "Update course status",
+					"request": {
+						"method": "PUT",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"approved\",\n  \"rejectionReason\": \"\"\n}"
+						},
+						"url": "{{baseUrl}}/admin/courses/{{courseId}}/status"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete course",
+					"request": {
+						"method": "DELETE",
+						"url": "{{baseUrl}}/admin/courses/{{courseId}}"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin - Testimonials",
+			"item": [
+				{
+					"name": "List testimonials",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"url": "{{baseUrl}}/testimonials"
+					},
+					"response": []
+				},
+				{
+					"name": "Create testimonial",
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Abel Mekonnen\",\n  \"role\": \"Software Engineer\",\n  \"message\": \"Great courses and support.\",\n  \"image\": \"\",\n  \"rating\": 5,\n  \"highlight\": true\n}"
+						},
+						"url": "{{baseUrl}}/testimonials"
+					},
+					"response": []
+				},
+				{
+					"name": "Update testimonial",
+					"request": {
+						"method": "PUT",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Abel Mekonnen\",\n  \"role\": \"Senior Engineer\",\n  \"message\": \"Updated comment.\",\n  \"highlight\": false\n}"
+						},
+						"url": "{{baseUrl}}/testimonials/{{testimonialId}}"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete testimonial",
+					"request": {
+						"method": "DELETE",
+						"url": "{{baseUrl}}/testimonials/{{testimonialId}}"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin - Payments",
+			"item": [
+				{
+					"name": "Get all payments",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/payments",
+						"description": "Month, Due Date, Amount, Status, Method, Receipt, user, course."
+					},
+					"response": []
+				},
+				{
+					"name": "Payment stats",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/payments/stats"
+					},
+					"response": []
+				},
+				{
+					"name": "Approve payment",
+					"request": {
+						"method": "PUT",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"notes\": \"Verified via bank slip\"\n}"
+						},
+						"url": "{{baseUrl}}/payments/{{paymentId}}/verify"
+					},
+					"response": []
+				},
+				{
+					"name": "Reject payment",
+					"request": {
+						"method": "PUT",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"notes\": \"Invalid receipt\"\n}"
+						},
+						"url": "{{baseUrl}}/payments/{{paymentId}}/reject"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Profile",
+			"item": [
+				{
+					"name": "Get my profile",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/users/profile",
+						"description": "Current user profile including createdAt (joined date)."
+					},
+					"response": []
+				},
+				{
+					"name": "Update my profile",
+					"request": {
+						"method": "PUT",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Admin\",\n  \"lastName\": \"User\",\n  \"phoneNumber\": \"0911223344\"\n}"
+						},
+						"url": "{{baseUrl}}/users/profile"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Public / Other",
+			"item": [
+				{
+					"name": "Health check",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"url": "http://localhost:5000/",
+						"description": "API is running..."
+					},
+					"response": []
+				},
+				{
+					"name": "Get courses (public)",
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "GET",
+						"url": "{{baseUrl}}/courses"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

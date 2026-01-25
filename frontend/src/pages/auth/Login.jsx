@@ -23,13 +23,13 @@ const Login = () => {
     setLoginData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
-          e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     setError("");
     setLoading(true);
 
-    const result = loginUser(loginData.username, loginData.password);
-    console.log(result)
+    const result = await loginUser(loginData.username, loginData.password);
+
     if (!result.success) {
       setError(result.message);
       setLoading(false);
@@ -38,38 +38,38 @@ const Login = () => {
 
     setLoading(false);
     navigate(`/dashboard/${result.user.role}`);
-    };
-// //------------ work when backend finished --------------
+  };
+  // //------------ work when backend finished --------------
 
-// const handleSubmit = async (e) => {
-//   e.preventDefault();
-//   setError("");
-//   setLoading(true);
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   setError("");
+  //   setLoading(true);
 
-//   try {
-//     //  Call backend API
-//     const res = await fetch("http://your-backend/api/login", {
-//       method: "POST",
-//       headers: { "Content-Type": "application/json" },
-//       body: JSON.stringify(loginData),
-//     });
+  //   try {
+  //     //  Call backend API
+  //     const res = await fetch("http://your-backend/api/login", {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify(loginData),
+  //     });
 
-//     const data = await res.json();
+  //     const data = await res.json();
 
-//     if (!res.ok) throw new Error(data.message || "Login failed");
+  //     if (!res.ok) throw new Error(data.message || "Login failed");
 
-//     //  Save user + token from backend
-//     loginUser(data.user, data.token);
+  //     //  Save user + token from backend
+  //     loginUser(data.user, data.token);
 
-//     //  Redirect based on role
-//     navigate(`/dashboard/${data.user.role}`);
-//   } catch (err) {
-//     console.log("Backend offline, fallback to mock login...");
-//     // fallback mock login
-//   } finally {
-//     setLoading(false);
-//   }
-// };
+  //     //  Redirect based on role
+  //     navigate(`/dashboard/${data.user.role}`);
+  //   } catch (err) {
+  //     console.log("Backend offline, fallback to mock login...");
+  //     // fallback mock login
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
 
   return (
@@ -109,9 +109,8 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-3 rounded-xl mt-3 ${
-              loading ? "bg-gray-400 cursor-not-allowed" : "bg-[#0b4e4e] text-white hover:bg-[#094040]"
-            }`}
+            className={`w-full py-3 rounded-xl mt-3 ${loading ? "bg-gray-400 cursor-not-allowed" : "bg-[#0b4e4e] text-white hover:bg-[#094040]"
+              }`}
           >
             {loading ? "Logging in..." : "Login"}
           </button>

@@ -27,7 +27,7 @@ const paymentSchema = mongoose.Schema(
         },
         status: {
             type: String,
-            enum: ['pending', 'paid', 'failed'],
+            enum: ['pending', 'paid', 'failed', 'overdue', 'rejected'],
             default: 'pending',
         },
         receiptImage: {

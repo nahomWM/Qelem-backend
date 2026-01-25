@@ -17,6 +17,7 @@ const getUserProfile = asyncHandler(async (req, res) => {
             educationLevel: user.educationLevel,
             profile: user.profile,
             verificationDocuments: user.verificationDocuments,
+            createdAt: user.createdAt,
         });
     } else {
         res.status(404);

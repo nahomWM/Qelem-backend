@@ -27,7 +27,7 @@ const getCourseById = asyncHandler(async (req, res) => {
 // @route   POST /api/courses
 // @access  Private/Instructor
 const createCourse = asyncHandler(async (req, res) => {
-    const { title, slug, description, price, durationMonths, terms, image } = req.body;
+    const { title, slug, description, price, durationMonths, terms, image, courseType, certification } = req.body;
 
     const course = new Course({
         title,
@@ -37,8 +37,10 @@ const createCourse = asyncHandler(async (req, res) => {
         durationMonths,
         terms,
         image,
+        courseType: courseType || 'online',
+        certification: certification || 'No',
         instructor: req.user._id,
-        status: 'approved', // Auto-approve for now, can change to 'pending' for approval workflow
+        status: 'approved',
     });
 
     const createdCourse = await course.save();
@@ -50,7 +52,7 @@ const createCourse = asyncHandler(async (req, res) => {
 // @route   PUT /api/courses/:id
 // @access  Private/Instructor
 const updateCourse = asyncHandler(async (req, res) => {
-    const { title, slug, description, price, durationMonths, terms, image } = req.body;
+    const { title, slug, description, price, durationMonths, terms, image, courseType, certification } = req.body;
 
     const course = await Course.findById(req.params.id);
 
@@ -67,7 +69,9 @@ const updateCourse = asyncHandler(async (req, res) => {
         course.price = price !== undefined ? price : course.price;
         course.durationMonths = durationMonths || course.durationMonths;
         course.terms = terms || course.terms;
-        course.image = image || course.image;
+        course.image = image !== undefined ? image : course.image;
+        if (courseType !== undefined) course.courseType = courseType;
+        if (certification !== undefined) course.certification = certification;
 
         const updatedCourse = await course.save();
         await updatedCourse.populate('instructor', 'username firstName lastName email');

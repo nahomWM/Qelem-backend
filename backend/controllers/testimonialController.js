@@ -9,18 +9,19 @@ const getTestimonials = asyncHandler(async (req, res) => {
     res.json(testimonials);
 });
 
-// @desc    Create a testimonial
+// @desc    Create a testimonial (full name, position, image, comment, normal/highlight)
 // @route   POST /api/testimonials
 // @access  Private/Admin
 const createTestimonial = asyncHandler(async (req, res) => {
-    const { name, role, message, image, rating } = req.body;
+    const { name, role, message, image, rating, highlight } = req.body;
 
     const testimonial = new Testimonial({
         name,
         role,
         message,
         image,
-        rating
+        rating,
+        highlight: !!highlight
     });
 
     const createdTestimonial = await testimonial.save();
@@ -42,11 +43,11 @@ const deleteTestimonial = asyncHandler(async (req, res) => {
     }
 });
 
-// @desc    Update a testimonial
+// @desc    Update a testimonial (full name, position, image, comment, normal/highlight)
 // @route   PUT /api/testimonials/:id
 // @access  Private/Admin
 const updateTestimonial = asyncHandler(async (req, res) => {
-    const { name, role, message, image, rating } = req.body;
+    const { name, role, message, image, rating, highlight } = req.body;
 
     const testimonial = await Testimonial.findById(req.params.id);
 
@@ -54,8 +55,9 @@ const updateTestimonial = asyncHandler(async (req, res) => {
         testimonial.name = name || testimonial.name;
         testimonial.role = role || testimonial.role;
         testimonial.message = message || testimonial.message;
-        testimonial.image = image || testimonial.image;
+        testimonial.image = image !== undefined ? image : testimonial.image;
         testimonial.rating = rating !== undefined ? rating : testimonial.rating;
+        if (highlight !== undefined) testimonial.highlight = !!highlight;
 
         const updatedTestimonial = await testimonial.save();
         res.json(updatedTestimonial);

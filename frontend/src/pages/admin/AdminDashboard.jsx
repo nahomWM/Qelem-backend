@@ -1,51 +1,68 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   Users,
   BookOpen,
   GraduationCap,
   DollarSign,
 } from "lucide-react";
+import API from "../../utils/api";
 
 const AdminDashboard = () => {
-  // Dummy statistics (replace with backend API)
-  const stats = [
-    {
-      title: "Total Students",
-      value: 2450,
-      icon: <Users className="w-6 h-6" />,
-      color: "bg-emerald-100 text-emerald-700",
-    },
-    {
-      title: "Total Instructors",
-      value: 120,
-      icon: <GraduationCap className="w-6 h-6" />,
-      color: "bg-blue-100 text-blue-700",
-    },
-    {
-      title: "Total Courses",
-      value: 85,
-      icon: <BookOpen className="w-6 h-6" />,
-      color: "bg-purple-100 text-purple-700",
-    },
-    {
-      title: "Monthly Revenue",
-      value: "150,200 ETB",
-      icon: <DollarSign className="w-6 h-6" />,
-      color: "bg-yellow-100 text-yellow-700",
-    },
-  ];
+  const [stats, setStats] = useState([]);
+  const [recentEnrollments, setRecentEnrollments] = useState([]);
+  const [recentPayments, setRecentPayments] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const recentEnrollments = [
-    { name: "Abel M.", course: "React for Beginners", date: "2025-11-01" },
-    { name: "Samrawit K.", course: "Python Basics", date: "2025-10-29" },
-    { name: "Daniel T.", course: "UI/UX Design", date: "2025-10-28" },
-  ];
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const [statsRes, enrollmentsRes, paymentsRes] = await Promise.all([
+          API.get("/admin/dashboard/stats"),
+          API.get("/admin/enrollments/recent"),
+          API.get("/admin/payments/recent"),
+        ]);
 
-  const recentPayments = [
-    { student: "Abel M.", month: "November", amount: "1200 ETB", status: "Paid" },
-    { student: "Samrawit K.", month: "October", amount: "900 ETB", status: "Pending" },
-    { student: "Daniel T.", month: "October", amount: "1200 ETB", status: "Paid" },
-  ];
+        const s = statsRes.data;
+        setStats([
+          {
+            title: "Total Students",
+            value: s.totalStudents,
+            icon: <Users className="w-6 h-6" />,
+            color: "bg-emerald-100 text-emerald-700",
+          },
+          {
+            title: "Total Instructors",
+            value: s.totalInstructors,
+            icon: <GraduationCap className="w-6 h-6" />,
+            color: "bg-blue-100 text-blue-700",
+          },
+          {
+            title: "Total Courses",
+            value: s.totalCourses,
+            icon: <BookOpen className="w-6 h-6" />,
+            color: "bg-purple-100 text-purple-700",
+          },
+          {
+            title: "Monthly Revenue",
+            value: `${s.monthlyRevenue.toLocaleString()} ETB`,
+            icon: <DollarSign className="w-6 h-6" />,
+            color: "bg-yellow-100 text-yellow-700",
+          },
+        ]);
+
+        setRecentEnrollments(enrollmentsRes.data);
+        setRecentPayments(paymentsRes.data);
+      } catch (error) {
+        console.error("Error fetching dashboard data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
+  if (loading) return <div className="p-6 text-center">Loading Dashboard...</div>;
 
   return (
     <div className="p-6">
@@ -86,10 +103,10 @@ const AdminDashboard = () => {
             {recentEnrollments.map((e, i) => (
               <div key={i} className="flex justify-between items-center border-b pb-3">
                 <div>
-                  <p className="font-semibold">{e.name}</p>
-                  <p className="text-gray-500 text-sm">{e.course}</p>
+                  <p className="font-semibold">{e.user?.firstName} {e.user?.lastName}</p>
+                  <p className="text-gray-500 text-sm">{e.course?.title}</p>
                 </div>
-                <span className="text-gray-400 text-sm">{e.date}</span>
+                <span className="text-gray-400 text-sm">{new Date(e.createdAt).toLocaleDateString()}</span>
               </div>
             ))}
           </div>
@@ -118,7 +135,7 @@ const AdminDashboard = () => {
             <thead>
               <tr className="bg-gray-50 text-gray-700">
                 <th className="p-3">Student</th>
-                <th className="p-3">Month</th>
+                <th className="p-3">Course</th>
                 <th className="p-3">Amount</th>
                 <th className="p-3">Status</th>
               </tr>
@@ -126,16 +143,16 @@ const AdminDashboard = () => {
             <tbody>
               {recentPayments.map((p, i) => (
                 <tr key={i} className="border-b hover:bg-gray-50">
-                  <td className="p-3">{p.student}</td>
-                  <td className="p-3">{p.month}</td>
-                  <td className="p-3 font-semibold">{p.amount}</td>
+                  <td className="p-3">{p.user?.firstName} {p.user?.lastName}</td>
+                  <td className="p-3">{p.course?.title}</td>
+                  <td className="p-3 font-semibold">{p.amount} ETB</td>
                   <td className="p-3">
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-semibold 
-                      ${p.status === "Paid"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-red-100 text-red-600"
-                      }`}
+                      ${p.status === "paid"
+                          ? "bg-green-100 text-green-700"
+                          : "bg-red-100 text-red-600"
+                        }`}
                     >
                       {p.status}
                     </span>

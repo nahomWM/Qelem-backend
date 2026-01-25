@@ -71,6 +71,15 @@ const courseSchema = mongoose.Schema(
         image: {
             type: String, // URL or path to course image
         },
+        courseType: {
+            type: String,
+            enum: ['online', 'onsite', 'hybrid'],
+            default: 'online',
+        },
+        certification: {
+            type: String, // e.g. "Yes", "No", or certificate name
+            default: 'No',
+        },
     },
     {
         timestamps: true,

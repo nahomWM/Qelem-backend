@@ -21,17 +21,18 @@ const createPayment = asyncHandler(async (req, res) => {
     res.status(201).json(createdPayment);
 });
 
-// @desc    Get all payments
+// @desc    Get all payments (Month, Due Date, Amount, Status, Method, Receipt, plus user/course for admin table)
 // @route   GET /api/payments
 // @access  Private/Admin
 const getPayments = asyncHandler(async (req, res) => {
     const payments = await Payment.find({})
-        .populate('user', 'username firstName lastName email')
-        .populate('course', 'title');
+        .populate('user', 'username firstName lastName email phoneNumber')
+        .populate('course', 'title')
+        .sort({ createdAt: -1 });
     res.json(payments);
 });
 
-// @desc    Verify payment (Admin)
+// @desc    Verify payment (Admin) – approve
 // @route   PUT /api/payments/:id/verify
 // @access  Private/Admin
 const verifyPayment = asyncHandler(async (req, res) => {
@@ -47,10 +48,33 @@ const verifyPayment = asyncHandler(async (req, res) => {
         }
 
         const updatedPayment = await payment.save();
-        await updatedPayment.populate('user', 'username email');
+        await updatedPayment.populate('user', 'username email firstName lastName');
         await updatedPayment.populate('course', 'title');
         await updatedPayment.populate('verifiedBy', 'username');
 
+        res.json(updatedPayment);
+    } else {
+        res.status(404);
+        throw new Error('Payment not found');
+    }
+});
+
+// @desc    Reject payment (Admin)
+// @route   PUT /api/payments/:id/reject
+// @access  Private/Admin
+const rejectPayment = asyncHandler(async (req, res) => {
+    const payment = await Payment.findById(req.params.id);
+
+    if (payment) {
+        payment.status = 'rejected';
+        payment.verifiedBy = req.user._id;
+        payment.verifiedAt = new Date();
+        if (req.body.notes) payment.notes = req.body.notes;
+
+        const updatedPayment = await payment.save();
+        await updatedPayment.populate('user', 'username email firstName lastName');
+        await updatedPayment.populate('course', 'title');
+        await updatedPayment.populate('verifiedBy', 'username');
         res.json(updatedPayment);
     } else {
         res.status(404);
@@ -112,6 +136,7 @@ module.exports = {
     createPayment,
     getPayments,
     verifyPayment,
+    rejectPayment,
     getPaymentStats,
     getUserPayments,
     getCoursePayments,

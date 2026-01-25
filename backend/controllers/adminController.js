@@ -42,14 +42,18 @@ const getDashboardStats = asyncHandler(async (req, res) => {
     });
 });
 
-// @desc    Get recent enrollments
-// @route   GET /api/admin/enrollments/recent
+// @desc    Get recent enrollments (students that enrolled in the last N days, default 10)
+// @route   GET /api/admin/enrollments/recent?days=10&limit=10
 // @access  Private/Admin
 const getRecentEnrollments = asyncHandler(async (req, res) => {
+    const days = parseInt(req.query.days) || 10;
     const limit = parseInt(req.query.limit) || 10;
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+    startDate.setHours(0, 0, 0, 0);
 
-    const enrollments = await Enrollment.find({})
-        .populate('user', 'username firstName lastName email')
+    const enrollments = await Enrollment.find({ createdAt: { $gte: startDate } })
+        .populate('user', 'username firstName lastName email phoneNumber')
         .populate('course', 'title slug')
         .sort({ createdAt: -1 })
         .limit(limit);
@@ -57,14 +61,18 @@ const getRecentEnrollments = asyncHandler(async (req, res) => {
     res.json(enrollments);
 });
 
-// @desc    Get recent payments
-// @route   GET /api/admin/payments/recent
+// @desc    Get recent payments (payments in the last N days, default 10)
+// @route   GET /api/admin/payments/recent?days=10&limit=10
 // @access  Private/Admin
 const getRecentPayments = asyncHandler(async (req, res) => {
+    const days = parseInt(req.query.days) || 10;
     const limit = parseInt(req.query.limit) || 10;
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+    startDate.setHours(0, 0, 0, 0);
 
-    const payments = await Payment.find({})
-        .populate('user', 'username firstName lastName email')
+    const payments = await Payment.find({ createdAt: { $gte: startDate } })
+        .populate('user', 'username firstName lastName email phoneNumber')
         .populate('course', 'title')
         .sort({ createdAt: -1 })
         .limit(limit);
@@ -213,7 +221,7 @@ const getPaymentStats = asyncHandler(async (req, res) => {
     });
 });
 
-// @desc    Get users by role
+// @desc    Get users by role (name, email, phone, joined date)
 // @route   GET /api/admin/users/role/:role
 // @access  Private/Admin
 const getUsersByRole = asyncHandler(async (req, res) => {
@@ -223,8 +231,82 @@ const getUsersByRole = asyncHandler(async (req, res) => {
         throw new Error('Invalid role');
     }
 
-    const users = await User.find({ role });
+    const users = await User.find({ role }).select(
+        'firstName lastName email phoneNumber createdAt'
+    ).sort({ createdAt: -1 });
     res.json(users);
+});
+
+// ---------- Admin Course CRUD (title, duration, courseType, image, description, certification) ----------
+
+// @desc    Get all courses for admin (including all statuses)
+// @route   GET /api/admin/courses
+// @access  Private/Admin
+const getAdminCourses = asyncHandler(async (req, res) => {
+    const courses = await Course.find({})
+        .populate('instructor', 'firstName lastName email username')
+        .sort({ createdAt: -1 });
+    res.json(courses);
+});
+
+// @desc    Create course (Admin)
+// @route   POST /api/admin/courses
+// @access  Private/Admin
+const createAdminCourse = asyncHandler(async (req, res) => {
+    const { title, slug, description, durationMonths, courseType, image, certification, instructor: instructorId, price } = req.body;
+    const course = new Course({
+        title,
+        slug: slug || title.toLowerCase().replace(/\s+/g, '-'),
+        description: description || '',
+        durationMonths: durationMonths || 1,
+        courseType: courseType || 'online',
+        image: image || '',
+        certification: certification || 'No',
+        instructor: instructorId,
+        price: price ?? 0,
+        status: 'approved',
+        publishedAt: new Date(),
+    });
+    const created = await course.save();
+    await created.populate('instructor', 'firstName lastName email username');
+    res.status(201).json(created);
+});
+
+// @desc    Update course (Admin)
+// @route   PUT /api/admin/courses/:id
+// @access  Private/Admin
+const updateAdminCourse = asyncHandler(async (req, res) => {
+    const { title, slug, description, durationMonths, courseType, image, certification, instructor, price } = req.body;
+    const course = await Course.findById(req.params.id);
+    if (!course) {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+    if (title !== undefined) course.title = title;
+    if (slug !== undefined) course.slug = slug;
+    if (description !== undefined) course.description = description;
+    if (durationMonths !== undefined) course.durationMonths = durationMonths;
+    if (courseType !== undefined) course.courseType = courseType;
+    if (image !== undefined) course.image = image;
+    if (certification !== undefined) course.certification = certification;
+    if (instructor !== undefined) course.instructor = instructor;
+    if (price !== undefined) course.price = price;
+    const updated = await course.save();
+    await updated.populate('instructor', 'firstName lastName email username');
+    res.json(updated);
+});
+
+// @desc    Delete course (Admin)
+// @route   DELETE /api/admin/courses/:id
+// @access  Private/Admin
+const deleteAdminCourse = asyncHandler(async (req, res) => {
+    const course = await Course.findById(req.params.id);
+    if (!course) {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+    await course.deleteOne();
+    res.json({ message: 'Course removed successfully' });
 });
 
 module.exports = {
@@ -236,5 +318,9 @@ module.exports = {
     deleteUser,
     updateCourseStatus,
     getPaymentStats,
-    getUsersByRole
+    getUsersByRole,
+    getAdminCourses,
+    createAdminCourse,
+    updateAdminCourse,
+    deleteAdminCourse,
 };

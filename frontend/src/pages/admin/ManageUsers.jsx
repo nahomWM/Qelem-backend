@@ -1,14 +1,37 @@
-import React, { useState } from "react";
-import { users as initialUsers } from "../../assets/data/Users";
+import React, { useState, useEffect } from "react";
+import API from "../../utils/api";
 
 const ManageUsers = () => {
   const [type, setType] = useState("student");
-  const [userList, setUserList] = useState(initialUsers);
+  const [userList, setUserList] = useState([]);
   const [search, setSearch] = useState("");
-  const [expandedRows, setExpandedRows] = useState([]); // Track expanded rows
+  const [expandedRows, setExpandedRows] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleDelete = (id) => {
-    setUserList(userList.filter((u) => u.id !== id));
+  useEffect(() => {
+    const fetchUsers = async () => {
+      setLoading(true);
+      try {
+        const { data } = await API.get(`/admin/users/role/${type}`);
+        setUserList(data);
+      } catch (error) {
+        console.error("Error fetching users:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUsers();
+  }, [type]);
+
+  const handleDelete = async (id) => {
+    if (window.confirm("Are you sure you want to delete this user?")) {
+      try {
+        await API.delete(`/admin/users/${id}`);
+        setUserList(userList.filter((u) => u._id !== id));
+      } catch (error) {
+        alert("Error deleting user");
+      }
+    }
   };
 
   const toggleRow = (id) => {
@@ -17,35 +40,13 @@ const ManageUsers = () => {
     );
   };
 
-  const handleApprove = (studentId, courseIndex) => {
-    const updated = userList.map((u) => {
-      if (u.id === studentId) {
-        const updatedCourses = [...u.courses];
-        updatedCourses[courseIndex].initialPaymentStatus = "approved";
-        return { ...u, courses: updatedCourses };
-      }
-      return u;
-    });
-    setUserList(updated);
-  };
-
-  const handleReject = (studentId, courseIndex) => {
-    const updated = userList.map((u) => {
-      if (u.id === studentId) {
-        const updatedCourses = [...u.courses];
-        updatedCourses[courseIndex].initialPaymentStatus = "rejected";
-        return { ...u, courses: updatedCourses };
-      }
-      return u;
-    });
-    setUserList(updated);
-  };
-
   const filtered = userList.filter(
     (user) =>
       user.role === type &&
-      user.name.toLowerCase().includes(search.toLowerCase())
+      (`${user.firstName} ${user.lastName}`).toLowerCase().includes(search.toLowerCase())
   );
+
+  if (loading) return <div className="p-6 text-center">Loading Users...</div>;
 
   return (
     <div className="p-6">
@@ -57,20 +58,18 @@ const ManageUsers = () => {
         <div className="flex bg-gray-100 rounded-xl p-1">
           <button
             onClick={() => setType("student")}
-            className={`px-5 py-2 rounded-lg text-sm font-semibold transition ${
-              type === "student" ? "bg-[#0b4e4e] text-white" : "text-gray-600"
-            }`}
+            className={`px-5 py-2 rounded-lg text-sm font-semibold transition ${type === "student" ? "bg-[#0b4e4e] text-white" : "text-gray-600"
+              }`}
           >
             Students
           </button>
 
           <button
             onClick={() => setType("instructor")}
-            className={`px-5 py-2 rounded-lg text-sm font-semibold transition ${
-              type === "instructor"
-                ? "bg-[#0b4e4e] text-white"
-                : "text-gray-600"
-            }`}
+            className={`px-5 py-2 rounded-lg text-sm font-semibold transition ${type === "instructor"
+              ? "bg-[#0b4e4e] text-white"
+              : "text-gray-600"
+              }`}
           >
             Instructors
           </button>
@@ -95,111 +94,39 @@ const ManageUsers = () => {
               <th className="py-3 px-4 font-semibold">Name</th>
               <th className="py-3 px-4 font-semibold">Email</th>
               <th className="py-3 px-4 font-semibold">Phone</th>
-              {type === "student" ? (
-                <th className="py-3 px-4 font-semibold">Enrolled</th>
-              ) : (
-                <th className="py-3 px-4 font-semibold">Courses</th>
-              )}
               <th className="py-3 px-4 font-semibold">Joined</th>
-              {type === "student" && (
-                <th className="py-3 px-4 font-semibold">Approval</th>
-              )}
               <th className="py-3 px-4 font-semibold text-right">Actions</th>
             </tr>
           </thead>
 
           <tbody>
             {filtered.map((user, i) => {
-              const isExpanded = expandedRows.includes(user.id);
               return (
-                <React.Fragment key={user.id}>
+                <React.Fragment key={user._id}>
                   <tr
                     className="border-t hover:bg-gray-50 transition cursor-pointer"
-                    onClick={() => toggleRow(user.id)}
+                    onClick={() => toggleRow(user._id)}
                   >
                     <td className="py-3 px-4">{i + 1}</td>
-                    <td className="py-3 px-4 font-semibold">{user.name}</td>
+                    <td className="py-3 px-4 font-semibold">{user.firstName} {user.lastName}</td>
                     <td className="py-3 px-4 text-gray-600">{user.email}</td>
-                    <td className="py-3 px-4 text-gray-600">{user.phone}</td>
-                    {type === "student" ? (
-                      <td className="py-3 px-4">{user.enrolledCourses} courses</td>
-                    ) : (
-                      <td className="py-3 px-4">{user.totalCourses} courses</td>
-                    )}
-                    <td className="py-3 px-4">{user.joined}</td>
-                    {type === "student" && (
-                      <td className="py-3 px-4">
-                        <button className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
-                          {isExpanded ? "Hide" : "View"}
-                        </button>
-                      </td>
-                    )}
+                    <td className="py-3 px-4 text-gray-600">{user.phoneNumber}</td>
+                    <td className="py-3 px-4">{new Date(user.createdAt).toLocaleDateString()}</td>
                     <td className="py-3 px-4 text-right">
                       <button className="px-3 py-1 bg-yellow-500 text-white text-sm rounded-lg hover:bg-yellow-600 mr-2">
                         Edit
                       </button>
                       <button
-                        onClick={() => handleDelete(user.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(user._id);
+                        }}
                         className="px-3 py-1 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700"
                       >
                         Delete
                       </button>
                     </td>
                   </tr>
-
-                  {/* Collapsible approval section */}
-                  {isExpanded && type === "student" && (
-                    <tr>
-                      <td colSpan="8" className="bg-gray-50 p-4">
-                        {user.courses.map((c, index) => (
-                          <div
-                            key={index}
-                            className="flex flex-col md:flex-row md:items-center gap-4 mb-2 border-b pb-2"
-                          >
-                            <span className="font-medium w-1/3">{c.course_name}</span>
-
-                            {/* View Receipt */}
-                            {c.receipt && (
-                              <button
-                                onClick={() => window.open(c.receipt, "_blank")}
-                                className="px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-xs"
-                              >
-                                View Receipt
-                              </button>
-                            )}
-
-                            {c.initialPaymentStatus === "pending" && (
-                              <>
-                                <button
-                                  onClick={() => handleApprove(user.id, index)}
-                                  className="px-2 py-1 bg-green-600 text-white rounded hover:bg-green-700 text-xs"
-                                >
-                                  Approve
-                                </button>
-                                <button
-                                  onClick={() => handleReject(user.id, index)}
-                                  className="px-2 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-xs"
-                                >
-                                  Reject
-                                </button>
-                              </>
-                            )}
-
-                            {c.initialPaymentStatus === "approved" && (
-                              <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">
-                                Approved
-                              </span>
-                            )}
-                            {c.initialPaymentStatus === "rejected" && (
-                              <span className="px-2 py-1 bg-red-100 text-red-800 rounded text-xs">
-                                Rejected
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                      </td>
-                    </tr>
-                  )}
                 </React.Fragment>
               );
             })}
