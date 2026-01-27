@@ -27,6 +27,9 @@ const instructorRoutes = require('./routes/instructorRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const testimonialRoutes = require('./routes/testimonialRoutes');
+const faqRoutes = require('./routes/faqRoutes');
+const contactRoutes = require('./routes/contactRoutes');
+const studentRoutes = require('./routes/studentRoutes');
 
 // Use routes
 app.use('/api/auth', authRoutes);
@@ -39,6 +42,10 @@ app.use('/api/instructor', instructorRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/testimonials', testimonialRoutes);
+app.use('/api/faqs', faqRoutes);
+app.use('/api/contacts', contactRoutes);
+app.use('/api/student', studentRoutes);
+app.use('/api/students', studentRoutes);
 
 app.get('/', (req, res) => {
     res.send('API is running...');

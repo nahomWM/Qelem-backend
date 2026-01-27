@@ -309,6 +309,187 @@ const deleteAdminCourse = asyncHandler(async (req, res) => {
     res.json({ message: 'Course removed successfully' });
 });
 
+// @desc    Get pending users
+// @route   GET /api/admin/pending-users
+// @access  Private/Admin
+const getPendingUsers = asyncHandler(async (req, res) => {
+    const users = await User.find({ status: 'pending' });
+    res.json(users);
+});
+
+// @desc    Approve user account and payment
+// @route   PUT /api/admin/users/:id/approve
+// @access  Private/Admin
+const approveUser = asyncHandler(async (req, res) => {
+    const user = await User.findById(req.params.id);
+    if (user) {
+        user.status = 'active';
+        await user.save();
+
+        // Also approve their initial payment
+        const payment = await Payment.findOne({ user: user._id, status: 'pending' });
+        if (payment) {
+            payment.status = 'paid';
+            payment.verifiedBy = req.user._id;
+            payment.verifiedAt = Date.now();
+            await payment.save();
+
+            // Create enrollment if not exists
+            const Enrollment = require('../models/Enrollment');
+            const enrollmentExists = await Enrollment.findOne({ user: user._id, course: payment.course });
+            if (!enrollmentExists) {
+                await Enrollment.create({
+                    user: user._id,
+                    course: payment.course,
+                    status: 'active'
+                });
+            }
+        }
+
+        res.json({ message: 'User and payment approved' });
+    } else {
+        res.status(404);
+        throw new Error('User not found');
+    }
+});
+
+// @desc    Reject user registration
+// @route   PUT /api/admin/users/:id/reject
+// @access  Private/Admin
+const rejectUser = asyncHandler(async (req, res) => {
+    const user = await User.findById(req.params.id);
+    if (user) {
+        user.status = 'blocked';
+        await user.save();
+        res.json({ message: 'User registration rejected' });
+    } else {
+        res.status(404);
+        throw new Error('User not found');
+    }
+});
+
+// @desc    Get all payments
+// @route   GET /api/admin/payments
+// @access  Private/Admin
+const getAllPayments = asyncHandler(async (req, res) => {
+    const payments = await Payment.find({}).populate('user', 'firstName lastName email').populate('course', 'title');
+    res.json(payments);
+});
+
+// @desc    Approve payment for term unlock
+// @route   PUT /api/admin/payments/:id/approve
+// @access  Private/Admin
+const approvePayment = asyncHandler(async (req, res) => {
+    const payment = await Payment.findById(req.params.id);
+    if (payment) {
+        payment.status = 'paid';
+        payment.verifiedBy = req.user._id;
+        payment.verifiedAt = Date.now();
+        await payment.save();
+        res.json({ message: 'Payment approved' });
+    } else {
+        res.status(404);
+        throw new Error('Payment not found');
+    }
+});
+
+// @desc    Reject payment
+// @route   PUT /api/admin/payments/:id/reject
+// @access  Private/Admin
+const rejectPayment = asyncHandler(async (req, res) => {
+    const payment = await Payment.findById(req.params.id);
+    if (payment) {
+        payment.status = 'rejected';
+        await payment.save();
+        res.json({ message: 'Payment rejected' });
+    } else {
+        res.status(404);
+        throw new Error('Payment not found');
+    }
+});
+
+// @desc    Add a term (Admin)
+// @route   POST /api/admin/terms
+// @access  Private/Admin
+const addAdminTerm = asyncHandler(async (req, res) => {
+    const { courseId, termNumber, startDate, endDate } = req.body;
+    const course = await Course.findById(courseId);
+    if (course) {
+        course.terms.push({ title: `Term ${termNumber}`, termNumber, startDate, endDate });
+        await course.save();
+        res.status(201).json(course.terms);
+    } else {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+});
+
+// @desc    Get course revisions
+// @route   GET /api/admin/course-revisions
+// @access  Private/Admin
+const getCourseRevisions = asyncHandler(async (req, res) => {
+    const CourseRevision = require('../models/CourseRevision');
+    const revisions = await CourseRevision.find({}).populate('courseId', 'title').populate('instructorId', 'firstName lastName');
+    res.json(revisions);
+});
+
+// @desc    Approve course revision
+// @route   PUT /api/admin/course-revisions/:id/approve
+// @access  Private/Admin
+const approveCourseRevision = asyncHandler(async (req, res) => {
+    const CourseRevision = require('../models/CourseRevision');
+    const revision = await CourseRevision.findById(req.params.id);
+    if (revision) {
+        const course = await Course.findById(revision.courseId);
+        if (course) {
+            // Apply changes
+            Object.assign(course, revision.changes);
+            await course.save();
+            revision.status = 'approved';
+            await revision.save();
+            res.json({ message: 'Revision approved and applied' });
+        } else {
+            res.status(404);
+            throw new Error('Course not found');
+        }
+    } else {
+        res.status(404);
+        throw new Error('Revision not found');
+    }
+});
+
+// @desc    Get all users
+// @route   GET /api/admin/users
+// @access  Private/Admin
+const getAllUsers = asyncHandler(async (req, res) => {
+    const users = await User.find({});
+    res.json(users);
+});
+
+// @desc    Update user status
+// @route   PUT /api/admin/users/:id/status
+// @access  Private/Admin
+const updateUserStatus = asyncHandler(async (req, res) => {
+    const { status } = req.body;
+    const user = await User.findById(req.params.id);
+    if (user) {
+        user.status = status;
+        await user.save();
+        res.json({ message: `User status updated to ${status}` });
+    } else {
+        res.status(404);
+        throw new Error('User not found');
+    }
+});
+
+// @desc    Get course approvals
+// @route   GET /api/admin/course-approvals
+// @access  Private/Admin
+const getCourseApprovals = asyncHandler(async (req, res) => {
+    const courses = await Course.find({ status: 'pending' }).populate('instructor', 'firstName lastName');
+    res.json(courses);
+});
+
 module.exports = {
     getDashboardStats,
     getRecentEnrollments,
@@ -323,4 +504,16 @@ module.exports = {
     createAdminCourse,
     updateAdminCourse,
     deleteAdminCourse,
+    getPendingUsers,
+    approveUser,
+    rejectUser,
+    getAllPayments,
+    approvePayment,
+    rejectPayment,
+    addAdminTerm,
+    getCourseRevisions,
+    approveCourseRevision,
+    getAllUsers,
+    updateUserStatus,
+    getCourseApprovals
 };

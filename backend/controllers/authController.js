@@ -12,14 +12,17 @@ const authUser = asyncHandler(async (req, res) => {
 
     const user = await User.findOne({ username });
 
-    console.log('User found:', user ? 'Yes' : 'No'); // Debug log
-
     if (user && (await user.matchPassword(password))) {
+        if (user.status !== 'active' && user.role !== 'admin') {
+            res.status(401);
+            throw new Error('Account is pending approval or blocked');
+        }
         res.json({
             _id: user._id,
             username: user.username,
             email: user.email,
             role: user.role,
+            fullName: `${user.firstName} ${user.lastName}`,
             token: generateToken(user._id),
         });
     } else {
@@ -37,19 +40,25 @@ const registerUser = asyncHandler(async (req, res) => {
         username,
         email,
         password,
-        firstName,
-        lastName,
+        fullName,
         phoneNumber,
         educationLevel,
         role, // Optional, defaults to student
+        courseId, // For student registration
+        receipt, // Receipt image path/URL
     } = req.body;
 
-    const userExists = await User.findOne({ $or: [{ email }, { username }] });///check same username also
+    const userExists = await User.findOne({ $or: [{ email }, { username }] });
 
     if (userExists) {
         res.status(400);
         throw new Error('User already exists');
     }
+
+    // Split fullName if needed, or just store it
+    const nameParts = fullName ? fullName.split(' ') : ['', ''];
+    const firstName = nameParts[0];
+    const lastName = nameParts.slice(1).join(' ') || ' ';
 
     const user = await User.create({
         username,
@@ -59,15 +68,31 @@ const registerUser = asyncHandler(async (req, res) => {
         lastName,
         phoneNumber,
         educationLevel,
-        role,
+        role: role || 'student',
+        status: role === 'admin' ? 'active' : 'pending',
     });
 
     if (user) {
+        // If student, create a pending payment record
+        if (user.role === 'student' && courseId) {
+            const Payment = require('../models/Payment');
+            await Payment.create({
+                user: user._id,
+                course: courseId,
+                amount: 0, // Should be set based on course price or plan
+                method: 'bank',
+                status: 'pending',
+                receiptImage: receipt,
+                monthPaidFor: 'Month 1',
+            });
+        }
+
         res.status(201).json({
             _id: user._id,
             username: user.username,
             email: user.email,
             role: user.role,
+            fullName: `${user.firstName} ${user.lastName}`,
             token: generateToken(user._id),
         });
     } else {

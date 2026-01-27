@@ -23,6 +23,11 @@ const protect = asyncHandler(async (req, res, next) => {
                 throw new Error('User not found');
             }
 
+            if (req.user.status !== 'active' && req.user.role !== 'admin') {
+                res.status(401);
+                throw new Error('Account is pending approval or blocked');
+            }
+
             next();
         } catch (error) {
             console.error('Auth middleware error:', error.message); // Debug log

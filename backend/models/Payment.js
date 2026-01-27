@@ -25,6 +25,16 @@ const paymentSchema = mongoose.Schema(
             enum: ['chapa', 'bank'],
             required: true,
         },
+        bankName: {
+            type: String,
+        },
+        bankCode: {
+            type: String,
+        },
+        plan: {
+            type: String,
+            enum: ['all', 'one month'],
+        },
         status: {
             type: String,
             enum: ['pending', 'paid', 'failed', 'overdue', 'rejected'],

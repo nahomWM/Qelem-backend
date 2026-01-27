@@ -45,6 +45,14 @@ const userSchema = mongoose.Schema(
             linkedin: String,
             github: String,
         },
+        status: {
+            type: String,
+            enum: ['pending', 'active', 'blocked'],
+            default: 'pending',
+        },
+        photo: {
+            type: String,
+        },
         verificationDocuments: [String], // URLs to uploaded verification documents
     },
     {

@@ -2,10 +2,11 @@ const mongoose = require('mongoose');
 
 const eventSchema = mongoose.Schema(
     {
-        title: { type: String, required: true },
+        name: { type: String, required: true },
         description: { type: String, required: true },
         date: { type: Date, required: true },
-        location: { type: String, required: true },
+        time: { type: String },
+        locationType: { type: String, required: true }, // online | onsite
         image: { type: String },
         category: { type: String },
         status: { type: String, enum: ['upcoming', 'past'], default: 'upcoming' }

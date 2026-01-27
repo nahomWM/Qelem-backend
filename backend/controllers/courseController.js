@@ -5,18 +5,42 @@ const Course = require('../models/Course');
 // @route   GET /api/courses
 // @access  Public
 const getCourses = asyncHandler(async (req, res) => {
-    const courses = await Course.find({ status: 'approved' }).populate('instructor', 'username firstName lastName');
-    res.json(courses);
+    const courses = await Course.find({ status: 'approved' })
+        .select('title category shortDescription durationMonths price')
+        .populate('instructor', 'username firstName lastName');
+
+    // Map durationMonths to duration for consistency with request
+    const formattedCourses = courses.map(course => ({
+        id: course._id,
+        title: course.title,
+        category: course.category,
+        shortDescription: course.shortDescription,
+        duration: `${course.durationMonths} months`,
+        price: course.price
+    }));
+
+    res.json(formattedCourses);
 });
 
 // @desc    Fetch single course
 // @route   GET /api/courses/:id
 // @access  Public
 const getCourseById = asyncHandler(async (req, res) => {
-    const course = await Course.findById(req.params.id).populate('instructor', 'username firstName lastName email');
+    const course = await Course.findById(req.params.id)
+        .populate('instructor', 'username firstName lastName email');
 
     if (course) {
-        res.json(course);
+        res.json({
+            id: course._id,
+            title: course.title,
+            fullDescription: course.fullDescription,
+            courseOutline: course.courseOutline,
+            skills: course.skills,
+            duration: `${course.durationMonths} months`,
+            price: course.price,
+            instructor: `${course.instructor.firstName} ${course.instructor.lastName}`,
+            level: course.level
+        });
     } else {
         res.status(404);
         throw new Error('Course not found');

@@ -227,10 +227,339 @@ const getRecentEnrollments = asyncHandler(async (req, res) => {
     res.json(enrollments);
 });
 
+// @desc    Get all courses assigned to instructor
+// @route   GET /api/instructor/:id/courses
+// @access  Private/Instructor
+const getInstructorCourses = asyncHandler(async (req, res) => {
+    const courses = await Course.find({ instructor: req.params.id });
+    res.json(courses);
+});
+
+// @desc    Get instructor dashboard overview
+// @route   GET /api/instructor/:id/dashboard
+// @access  Private/Instructor
+const getInstructorDashboard = asyncHandler(async (req, res) => {
+    const instructorId = req.params.id;
+    const courses = await Course.find({ instructor: instructorId });
+    const courseIds = courses.map(c => c._id);
+    const students = await Enrollment.find({ course: { $in: courseIds } });
+
+    res.json({
+        courses: courses.length,
+        students: students.length,
+        assignments: 0 // Placeholder for pending assignments
+    });
+});
+
+// @desc    Propose a new course
+// @route   POST /api/instructor/:id/courses
+// @access  Private/Instructor
+const proposeCourse = asyncHandler(async (req, res) => {
+    const { title, description, price, level, durationMonths } = req.body;
+    const course = await Course.create({
+        title,
+        description,
+        price,
+        level,
+        durationMonths,
+        instructor: req.params.id,
+        status: 'pending',
+        slug: title.toLowerCase().replace(/ /g, '-') + '-' + Date.now()
+    });
+    res.status(201).json(course);
+});
+
+// @desc    Update course content (needs admin approval)
+// @route   PUT /api/instructor/:id/courses/:courseId
+// @access  Private/Instructor
+const updateCourseContent = asyncHandler(async (req, res) => {
+    const CourseRevision = require('../models/CourseRevision');
+    const revision = await CourseRevision.create({
+        courseId: req.params.courseId,
+        instructorId: req.params.id,
+        changes: req.body,
+        status: 'pending'
+    });
+    res.json(revision);
+});
+
+// @desc    Get terms and lessons for a course
+// @route   GET /api/instructor/:id/courses/:courseId/terms
+// @access  Private/Instructor
+const getInstructorCourseTerms = asyncHandler(async (req, res) => {
+    const course = await Course.findById(req.params.courseId);
+    if (!course) {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+    res.json(course.terms);
+});
+
+// @desc    Grade a project/assignment
+// @route   POST /api/instructor/:id/courses/:courseId/assignments/:projectId/grade
+// @access  Private/Instructor
+const gradeAssignment = asyncHandler(async (req, res) => {
+    const { grade, feedback } = req.body;
+    // Logic to update submission grade
+    res.json({ message: 'Assignment graded successfully' });
+});
+
+// @desc    Send reminder email to student
+// @route   POST /api/instructor/:id/students/:studentId/reminder
+// @access  Private/Instructor
+const sendReminder = asyncHandler(async (req, res) => {
+    // Logic to send email
+    res.json({ message: 'Reminder sent successfully' });
+});
+
+// @desc    Add a term to a course
+// @route   POST /api/instructor/courses/:courseId/terms
+// @access  Private/Instructor
+const addTerm = asyncHandler(async (req, res) => {
+    const { title, termNumber, startDate, endDate } = req.body;
+    const course = await Course.findById(req.params.courseId);
+    if (course) {
+        course.terms.push({ title, termNumber, startDate, endDate });
+        await course.save();
+        res.status(201).json(course.terms);
+    } else {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+});
+
+// @desc    Add a lesson to a term
+// @route   POST /api/instructor/courses/:courseId/terms/:termNumber/lessons
+// @access  Private/Instructor
+const addLesson = asyncHandler(async (req, res) => {
+    const { title, description } = req.body;
+    const course = await Course.findById(req.params.courseId);
+    if (course) {
+        const term = course.terms.find(t => t.termNumber == req.params.termNumber);
+        if (term) {
+            term.topics.push({ title, description });
+            await course.save();
+            res.status(201).json(term.topics);
+        } else {
+            res.status(404);
+            throw new Error('Term not found');
+        }
+    } else {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+});
+
+// @desc    Add material to a lesson
+// @route   POST /api/instructor/courses/:courseId/terms/:termNumber/lessons/:lessonIndex/materials
+// @access  Private/Instructor
+const addMaterial = asyncHandler(async (req, res) => {
+    const { title, url, type } = req.body;
+    const course = await Course.findById(req.params.courseId);
+    if (course) {
+        const term = course.terms.find(t => t.termNumber == req.params.termNumber);
+        const lesson = term ? term.topics[req.params.lessonIndex] : null;
+        if (lesson) {
+            lesson.resources.push({ title, url, type });
+            await course.save();
+            res.status(201).json(lesson.resources);
+        } else {
+            res.status(404);
+            throw new Error('Lesson not found');
+        }
+    } else {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+});
+
+// @desc    Add quiz to a lesson
+// @route   POST /api/instructor/courses/:courseId/terms/:termNumber/lessons/:lessonIndex/quizzes
+// @access  Private/Instructor
+const addQuiz = asyncHandler(async (req, res) => {
+    const { title } = req.body;
+    const course = await Course.findById(req.params.courseId);
+    if (course) {
+        const term = course.terms.find(t => t.termNumber == req.params.termNumber);
+        const lesson = term ? term.topics[req.params.lessonIndex] : null;
+        if (lesson) {
+            lesson.quizzes.push({ title, questions: [] });
+            await course.save();
+            res.status(201).json(lesson.quizzes);
+        } else {
+            res.status(404);
+            throw new Error('Lesson not found');
+        }
+    } else {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+});
+
+// @desc    Add question to a quiz
+// @route   POST /api/instructor/courses/:courseId/terms/:termNumber/lessons/:lessonIndex/quizzes/:quizIndex/questions
+// @access  Private/Instructor
+const addQuestion = asyncHandler(async (req, res) => {
+    const { question, options, correctAnswer } = req.body;
+    const course = await Course.findById(req.params.courseId);
+    if (course) {
+        const term = course.terms.find(t => t.termNumber == req.params.termNumber);
+        const lesson = term ? term.topics[req.params.lessonIndex] : null;
+        const quiz = lesson ? lesson.quizzes[req.params.quizIndex] : null;
+        if (quiz) {
+            quiz.questions.push({ question, options, correctAnswer });
+            await course.save();
+            res.status(201).json(quiz.questions);
+        } else {
+            res.status(404);
+            throw new Error('Quiz not found');
+        }
+    } else {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+});
+
+// @desc    Add project to a lesson
+// @route   POST /api/instructor/courses/:courseId/terms/:termNumber/lessons/:lessonIndex/projects
+// @access  Private/Instructor
+const addProject = asyncHandler(async (req, res) => {
+    const { title, description, deadline } = req.body;
+    const course = await Course.findById(req.params.courseId);
+    if (course) {
+        const term = course.terms.find(t => t.termNumber == req.params.termNumber);
+        const lesson = term ? term.topics[req.params.lessonIndex] : null;
+        if (lesson) {
+            lesson.projects.push({ title, description, deadline });
+            await course.save();
+            res.status(201).json(lesson.projects);
+        } else {
+            res.status(404);
+            throw new Error('Lesson not found');
+        }
+    } else {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+});
+
+// @desc    Add lesson text
+// @route   POST /api/instructor/courses/:courseId/terms/:termNumber/lessons/:lessonIndex/text
+// @access  Private/Instructor
+const addLessonText = asyncHandler(async (req, res) => {
+    const { text } = req.body;
+    const course = await Course.findById(req.params.courseId);
+    if (course) {
+        const term = course.terms.find(t => t.termNumber == req.params.termNumber);
+        const lesson = term ? term.topics[req.params.lessonIndex] : null;
+        if (lesson) {
+            lesson.text = text;
+            await course.save();
+            res.status(201).json({ text: lesson.text });
+        } else {
+            res.status(404);
+            throw new Error('Lesson not found');
+        }
+    } else {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+});
+
+// @desc    List student projects/assignments for a course
+// @route   GET /api/instructor/:id/courses/:courseId/assignments
+// @access  Private/Instructor
+const getInstructorAssignments = asyncHandler(async (req, res) => {
+    const course = await Course.findById(req.params.courseId);
+    if (!course) {
+        res.status(404);
+        throw new Error('Course not found');
+    }
+    // In a real app, we would fetch submissions. For now, return course projects.
+    res.json(course.projects);
+});
+
+// @desc    Send feedback to student
+// @route   POST /api/instructor/:id/courses/:courseId/assignments/:projectId/feedback
+// @access  Private/Instructor
+const sendFeedback = asyncHandler(async (req, res) => {
+    const { feedback } = req.body;
+    // Logic to send feedback
+    res.json({ message: 'Feedback sent successfully' });
+});
+
+// @desc    Get student progress
+// @route   GET /api/instructor/:id/students/:studentId/progress
+// @access  Private/Instructor
+const getStudentProgress = asyncHandler(async (req, res) => {
+    const enrollment = await Enrollment.findOne({ user: req.params.studentId }).populate('course', 'title');
+    if (enrollment) {
+        res.json({
+            course: enrollment.course.title,
+            progress: enrollment.overallProgress,
+            completedTopics: enrollment.completedTopics.length
+        });
+    } else {
+        res.status(404);
+        throw new Error('Enrollment not found');
+    }
+});
+
+// @desc    Get instructor profile
+// @route   GET /api/instructor/:id/profile
+// @access  Private/Instructor
+const getInstructorProfile = asyncHandler(async (req, res) => {
+    const user = await User.findById(req.params.id).select('-password');
+    if (user) {
+        res.json(user);
+    } else {
+        res.status(404);
+        throw new Error('Instructor not found');
+    }
+});
+
+// @desc    Update instructor profile
+// @route   PUT /api/instructor/:id/profile
+// @access  Private/Instructor
+const updateInstructorProfile = asyncHandler(async (req, res) => {
+    const user = await User.findById(req.params.id);
+    if (user) {
+        user.firstName = req.body.firstName || user.firstName;
+        user.lastName = req.body.lastName || user.lastName;
+        user.email = req.body.email || user.email;
+        if (req.body.password) user.password = req.body.password;
+
+        const updatedUser = await user.save();
+        res.json(updatedUser);
+    } else {
+        res.status(404);
+        throw new Error('Instructor not found');
+    }
+});
+
 module.exports = {
     getDashboardStats,
     getMyStudents,
     getCourseStudents,
     getCourseAnalytics,
-    getRecentEnrollments
+    getRecentEnrollments,
+    getInstructorDashboard,
+    proposeCourse,
+    updateCourseContent,
+    getInstructorCourseTerms,
+    gradeAssignment,
+    sendReminder,
+    addTerm,
+    addLesson,
+    addMaterial,
+    addQuiz,
+    addQuestion,
+    addProject,
+    addLessonText,
+    getInstructorCourses,
+    getInstructorAssignments,
+    sendFeedback,
+    getStudentProgress,
+    getInstructorProfile,
+    updateInstructorProfile
 };

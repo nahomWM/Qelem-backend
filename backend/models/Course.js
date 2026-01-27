@@ -10,10 +10,29 @@ const topicSchema = mongoose.Schema({
         type: { type: String } // e.g., 'pdf', 'zip'
     }],
     completed: { type: Boolean, default: false }, // For tracking in enrollment, but defined here for structure
+    quizzes: [{
+        title: { type: String },
+        questions: [{
+            question: { type: String },
+            options: [String],
+            correctAnswer: { type: String },
+        }]
+    }],
+    projects: [{
+        title: { type: String },
+        description: { type: String },
+        deadline: { type: Date },
+    }],
+    text: { type: String }, // Lesson text content
 });
 
 const termSchema = mongoose.Schema({
     title: { type: String, required: true },
+    termNumber: { type: Number },
+    startDate: { type: Date },
+    endDate: { type: Date },
+    status: { type: String, enum: ['locked', 'unlocked'], default: 'locked' },
+    unlockReason: { type: String, enum: ['payment_pending', 'date_not_reached', 'none'], default: 'none' },
     topics: [topicSchema],
 });
 
@@ -41,6 +60,24 @@ const courseSchema = mongoose.Schema(
         description: {
             type: String,
             required: true,
+        },
+        shortDescription: {
+            type: String,
+        },
+        fullDescription: {
+            type: String,
+        },
+        category: {
+            type: String,
+        },
+        courseOutline: {
+            type: String,
+        },
+        skills: [String],
+        level: {
+            type: String,
+            enum: ['beginner', 'intermediate', 'advanced'],
+            default: 'beginner',
         },
         instructor: {
             type: mongoose.Schema.Types.ObjectId,

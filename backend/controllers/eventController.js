@@ -6,20 +6,28 @@ const Event = require('../models/Event');
 // @access  Public
 const getEvents = asyncHandler(async (req, res) => {
     const events = await Event.find({});
-    res.json(events);
+    res.json(events.map(event => ({
+        id: event._id,
+        name: event.name,
+        date: event.date,
+        time: event.time,
+        locationType: event.locationType,
+        status: event.status
+    })));
 });
 
 // @desc    Create an event
 // @route   POST /api/events
 // @access  Private/Admin
 const createEvent = asyncHandler(async (req, res) => {
-    const { title, description, date, location, image, category } = req.body;
+    const { name, description, date, time, locationType, image, category } = req.body;
 
     const event = new Event({
-        title,
+        name,
         description,
         date,
-        location,
+        time,
+        locationType,
         image,
         category
     });
@@ -47,15 +55,16 @@ const deleteEvent = asyncHandler(async (req, res) => {
 // @route   PUT /api/events/:id
 // @access  Private/Admin
 const updateEvent = asyncHandler(async (req, res) => {
-    const { title, description, date, location, image, category, status } = req.body;
+    const { name, description, date, time, locationType, image, category, status } = req.body;
 
     const event = await Event.findById(req.params.id);
 
     if (event) {
-        event.title = title || event.title;
+        event.name = name || event.name;
         event.description = description || event.description;
         event.date = date || event.date;
-        event.location = location || event.location;
+        event.time = time || event.time;
+        event.locationType = locationType || event.locationType;
         event.image = image || event.image;
         event.category = category || event.category;
         event.status = status || event.status;
