@@ -38,3 +38,9 @@ seeder.js
 
 # Postman collections (keep only the complete one)
 QelemTech_API.postman_collection.json
+DEPLOYMENT.md
+DEPLOYMENT_GUIDE.md
+FRONTEND_BACKEND_ANALYSIS.md
+QUICK_START_DEPLOY.md
+TEST_CREDENTIALS.md
+
