@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import API from "../utils/api";
+import { students } from "../assets/data/students.js";
 
 const UserContext = createContext();
 export const useUser = () => useContext(UserContext);
@@ -9,46 +9,96 @@ export const UserProvider = ({ children }) => {
     return JSON.parse(localStorage.getItem("user")) || null;
   });
 
-  const [loading, setLoading] = useState(true);
+  const [studentData, setStudentData] = useState(() => {
+    if (user) {
+      return students.find((s) => s.username === user.username) || null;
+    }
+    return null;
+  });
 
-  // Check for token on refresh
+  // Sync studentData when user changes
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    const token = localStorage.getItem("token");
-    if (storedUser && token) {
-      setUser(JSON.parse(storedUser));
+    if (user) {
+      const fullData = students.find((s) => s.username === user.username);
+      setStudentData(fullData || null);
+    } else {
+      setStudentData(null);
     }
-    setLoading(false);
-  }, []);
+  }, [user]);
 
-  const loginUser = async (username, password) => {
-    try {
-      const { data } = await API.post("/auth/login", { username, password });
+  // loginUser now expects username & password
+  const loginUser = (username, password) => {
+    const found = students.find(
+      (u) => u.username === username && u.password === password
+    );
 
-      setUser(data);
-      localStorage.setItem("user", JSON.stringify(data));
-      localStorage.setItem("token", data.token);
+    if (!found)
+      return { success: false, message: "Invalid username or password" };
 
-      return { success: true, user: data };
-    } catch (error) {
-      return {
-        success: false,
-        message: error.response?.data?.message || "Invalid username or password"
-      };
-    }
+    setUser(found);
+    localStorage.setItem("user", JSON.stringify(found));
+
+    // set full student data
+    const fullData = students.find((s) => s.username === found.username);
+    setStudentData(fullData || null);
+
+    return { success: true, user: found };
   };
 
   const logoutUser = () => {
     localStorage.removeItem("user");
-    localStorage.removeItem("token");
     setUser(null);
+    setStudentData(null);
   };
 
   return (
     <UserContext.Provider
-      value={{ user, loading, loginUser, logoutUser }}
+      value={{ user, studentData, loginUser, logoutUser }}
     >
       {children}
     </UserContext.Provider>
   );
 };
+
+
+
+
+
+
+// //------------ work when backend finished --------------
+// import React, { createContext, useContext, useState, useEffect } from "react";
+
+// const UserContext = createContext();
+
+// export const useUser = () => useContext(UserContext);
+
+// export const UserProvider = ({ children }) => {
+//   const [user, setUser] = useState(null);
+
+//   //  Check for token on refresh (backend-ready)
+//   useEffect(() => {
+//     const storedUser = localStorage.getItem("user");
+//     const token = localStorage.getItem("token");
+//     if (storedUser && token) {
+//       setUser(JSON.parse(storedUser));
+//     }
+//   }, []);
+
+//   const loginUser = (userData, token) => {
+//     setUser(userData);
+//     localStorage.setItem("user", JSON.stringify(userData));
+//     localStorage.setItem("token", token); // backend token
+//   };
+
+//   const logoutUser = () => {
+//     setUser(null);
+//     localStorage.removeItem("user");
+//     localStorage.removeItem("token");
+//   };
+
+//   return (
+//     <UserContext.Provider value={{ user, loginUser, logoutUser }}>
+//       {children}
+//     </UserContext.Provider>
+//   );
+// };
