@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { course as courseData } from "../../assets/data/course.js"; // update to correct path
-import { Pencil, Trash2, PlusCircle } from "lucide-react";
+import { Pencil, Trash2, PlusCircle} from "lucide-react";
+import { Link } from "react-router-dom";
 
 const ManageCourses = () => {
   const [courses, setCourses] = useState(courseData);
@@ -44,13 +45,16 @@ const ManageCourses = () => {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold text-gray-800">Manage Courses</h1>
 
+       <Link to="/dashboard/admin/addcourse">
+        
         <button
-          onClick={() => setIsAdding(true)}
+          
           className="flex items-center gap-2 bg-[#0B4E4E] text-white px-5 py-2 rounded-xl hover:bg-[#093f3f]"
         >
           <PlusCircle className="w-5 h-5" />
           Add Course
         </button>
+        </Link> 
       </div>
 
       {/* Add Course Form */}

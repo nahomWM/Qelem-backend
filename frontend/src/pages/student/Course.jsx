@@ -30,26 +30,26 @@ const Course = () => {
   if (!course) return <div className="p-4">Course not found</div>;
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex ">
       {/* Sidebar Toggle Arrow (mobile only) */}
       <button
-        className="fixed top-20 left-2 z-50 p-2 bg-white shadow-md rounded-md md:hidden"
+        className="fixed top-18 left-0 z-50 p-2 bg-[#0b4e4e] shadow-md rounded-r md:hidden"
         onClick={() => setSidebarOpen(!sidebarOpen)}
       >
         {sidebarOpen ? (
-          <ChevronLeftIcon className="w-6 h-6 text-[#0b4e4e]" />
+          <ChevronLeftIcon className="w-6 h-6  text-white" />
         ) : (
-          <ChevronRightIcon className="w-6 h-6 text-[#0b4e4e]" />
+          <ChevronRightIcon className="w-6 h-6 text-white" />
         )}
       </button>
 
       {/* Sidebar */}
       <div
         className={`
-          fixed top-18 z-40 h-[calc(100%-96px)] w-70 bg-white shadow-md 
+          fixed top-18 z-40 h-[calc(100%-96px)] w-70 border-r
           transform transition-transform duration-300
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
-          md:fixed md:translate-x-0 md:left-[280px] 
+          md:fixed md:translate-x-0 
         `}
       >
         <CourseSidebar
@@ -62,7 +62,7 @@ const Course = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 p-4 ml-0 md:ml-[280px]">
+      <div className="flex-1 ml-0 md:ml-[280px]">
         <CourseContent
             topic={selectedTopic}
             termTopics={activeTerm?.topics || []}

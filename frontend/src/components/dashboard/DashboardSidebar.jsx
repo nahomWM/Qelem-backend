@@ -47,6 +47,7 @@ const DashboardSidebar = ({ role, collapsed, setCollapsed, showSidebar, setShowS
       { label: "Manage Events", path: "/dashboard/admin/manage-events", icon: <CalendarDays size={20} /> },
       { label: "Transactions", path: "/dashboard/admin/transactions", icon: <CreditCard size={20} /> },
       { label: "Profile", path: "/dashboard/admin/profile", icon: <User size={20} /> },
+      { label: "addcourse", path: "/dashboard/admin/addcourse", icon: <User size={20} /> },
     ],
   };
   const width = collapsed ? "w-20" : "w-64";

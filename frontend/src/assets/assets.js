@@ -4,10 +4,13 @@ import introToweb from './images/course/intro-to-web.jpg'
 import frontend from './images/course/frontend.jpg'
 import backend from './images/course/backend.jpg'
 import fullstack from './images/course/fullstack.jpg'
-import p1 from './images/persons/p1.webp'
-import p2 from './images/persons/p1.webp'
-import p3 from './images/persons/p1.webp'
-import p4 from './images/persons/p4.webp'
+import g1 from './images/persons/g1.webp'
+import g2 from './images/persons/g2.webp'
+import g3 from './images/persons/g3.webp'
+import b1 from './images/persons/b1.png'
+import b2 from './images/persons/b2.png'
+import b3 from './images/persons/b3.webp'
+
 import comunity from './images/comunity.png'
 import login from './images/login.png'
 import login2 from './images/login2.png'
@@ -20,7 +23,7 @@ export const assets= {
      logo , 
      heroImg, 
      introToweb, frontend, backend , fullstack,
-     p1, p2, p3 ,p4,
+     g1, g2, g3 ,b1, b2, b3,
      comunity,
      comunity2,
      login,

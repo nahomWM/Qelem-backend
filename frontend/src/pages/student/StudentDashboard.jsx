@@ -1,6 +1,24 @@
 // src/pages/student/StudentDashboard.jsx
 import React from "react";
 import { useUser } from "../../context/UserContext";
+import MonthlySalesChart from "../../components/dashboard/common/more/MonthlySalesChart";
+import MonthlyTarget from "../../components/dashboard/common/more/MonthlyTarget";
+import { studentMetrics , progress } from "../../assets/data/studentMetrics.js";
+import MetricsGrid from "../../components/dashboard/common/more/MetricsGrid.jsx";
+import Progress from "../../components/dashboard/common/more/Progress.jsx";
+
+
+const user_stat = [
+
+  {
+    name: "Abel Mekonnen",
+    enrolled_courses: 2,
+    completed_courses: 0,
+    courses_inprogress: 2,
+    Average_course_progress : "70%",
+
+  }
+];
 
 const StudentDashboard = () => {
   const { studentData } = useUser(); // get full student data from context
@@ -18,32 +36,29 @@ const StudentDashboard = () => {
   return (
     <div className="space-y-6">
       {/* Dashboard Header */}
-      <h1 className="text-2xl font-bold text-[#0b4e4e]">
-        Welcome, {studentData.first_name} {studentData.last_name} 👋
-      </h1>
+      
 
-      {/* Stats Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-xl shadow-md">
-          <h2 className="text-lg font-semibold">Enrolled Courses</h2>
-          <p className="text-gray-600 mt-2 text-3xl font-bold">
-            {enrolledCourses.length}
-          </p>
-        </div>
+      <div className="grid grid-cols-12 gap-4 md:gap-6">
 
-        <div className="bg-white p-6 rounded-xl shadow-md">
-          <h2 className="text-lg font-semibold">Completed</h2>
-          <p className="text-gray-600 mt-2 text-3xl font-bold">
-            {enrolledCourses.filter((c) => c.progress === 100).length}
-          </p>
-        </div>
-
-        <div className="bg-white p-6 rounded-xl shadow-md">
-          <h2 className="text-lg font-semibold">In Progress</h2>
-          <p className="text-gray-600 mt-2 text-3xl font-bold">
-            {enrolledCourses.filter((c) => c.progress < 100).length}
-          </p>
-        </div>
+          <div className="col-span-12 space-y-6  xl:col-span-7">
+            <div className=" py-10 px-5 border-2 rounded-2xl bg-white border-gray-100 col-span-12 space-y-6">
+              <h1 className=" text-2xl font-bold text-[#0b4e4e]">
+                Welcome, {studentData.first_name} {studentData.last_name} 👋
+              </h1>
+            </div>
+          
+            <div className="col-span-12 space-y-6 xl:col-span-6">
+              <MetricsGrid metrics={studentMetrics}/>
+            </div>
+          
+          </div>
+          <div className="col-span-12 xl:col-span-5">
+            <Progress progress={progress}/>
+            {/* <MonthlyTarget /> */}
+          </div>   
+          
+      
+        
       </div>
 
       {/* Courses List */}

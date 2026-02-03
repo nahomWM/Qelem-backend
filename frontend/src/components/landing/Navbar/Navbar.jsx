@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { List, X } from "lucide-react";
 
-import { useTheme } from "../../../context/ThemeContext.jsx";
+
 import { assets } from "../../../assets/assets.js";
+import { useTheme } from "../../../context/ThemeContext.jsx";
 
 
 const Navbar = () => {

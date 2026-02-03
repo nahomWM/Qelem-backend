@@ -44,6 +44,14 @@ import ManageEvents from "../pages/admin/ManageEvents";
 import Transactions from "../pages/admin/Transactions";
 import Students from "../pages/instructor/Students";
 import AssignmentReview from "../pages/instructor/AssignmentReview";
+import AddCourse from "../pages/admin/AddCourse";
+import AppLayout from "../layout/dashboard/AppLayout";
+import UserProfiles from "../pages/dashboardCommon/UserProfiles";
+import Notification from "../pages/admin/Notification";
+import Transaction from "../pages/admin/Transactions";
+import ManageInstructors from "../pages/admin/ManageInstructors";
+import AdminManageStudents from "../pages/admin/AdminManageStudents";
+import AdminDataLayout from "../layout/dashboard/AdminDataLayout";
 
 const AppRouter = () => {
    const { user, logoutUser } = useUser();
@@ -70,7 +78,8 @@ const AppRouter = () => {
   path: "/dashboard/*",
   element: (
     <RoleRoute allowedRoles={["student", "instructor", "admin"]}>
-      <DashboardLayout /> {/* Always render navbar + sidebar */}
+      {/* <DashboardLayout /> Always render navbar + sidebar */}
+      <AppLayout />
     </RoleRoute>
   ),
   children: [
@@ -98,14 +107,26 @@ const AppRouter = () => {
 
 
 
-    // Admin routes
-    { path: "admin", element: <AdminDashboard /> },
-    { path: "admin/profile", element: <AdminProfile /> },
-    { path: "admin/manage-courses", element: <ManageCourses /> },
-    { path: "admin/manage-users", element: <ManageUsers /> },
-    { path: "admin/manage-events", element: <ManageEvents /> },
-    { path: "admin/transactions", element: <Transactions /> },
-    { path: "admin/manage-testimonials", element: <ManageTestimonials /> },
+  {
+    path: "admin",
+    element: <AdminDataLayout />,   // 👈 shared state lives here
+    children: [
+      { index: true, element: <AdminDashboard /> },
+      { path: "manage-students", element: <AdminManageStudents /> },
+      { path: "transaction", element: <Transactions /> }, // or AdminPayments
+      { path: "manage-courses", element: <ManageCourses /> },
+      { path: "manage-instructors", element: <ManageInstructors /> },
+      { path: "manage-events", element: <ManageEvents /> },
+      { path: "manage-testimonials", element: <ManageTestimonials /> },
+      { path: "addcourse", element: <AddCourse /> },
+      { path: "notification", element: <Notification /> },
+    ],
+  }
+
+
+    
+
+
   ],
 },
 

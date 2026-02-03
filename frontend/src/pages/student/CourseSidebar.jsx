@@ -22,11 +22,12 @@ const CourseSidebar = ({ course, activeTerm, setActiveTerm, onSelectTopic, selec
 
   return (
     <div
-      className="shadow-md p-4 h-screen flex flex-col bg-white"
-      style={{ backgroundColor: theme?.colors?.nav_bg || "white" }}
+      className=" p-4 h-screen flex flex-col bg-white"
+      
+      
     >
       {/* Header: Title + Term selector */}
-      <div className="flex justify-between items-center mb-4 mt-4">
+      <div className="flex justify-between items-center mb-4 mt-10">
         <h2 className="text-xl font-bold text-[#0b4e4e]">{activeTerm?.title}</h2>
 
         {/* Custom Term Dropdown */}

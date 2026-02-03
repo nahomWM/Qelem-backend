@@ -1,104 +1,69 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { students } from "../assets/data/students.js";
 
 const UserContext = createContext();
 export const useUser = () => useContext(UserContext);
 
 export const UserProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    return JSON.parse(localStorage.getItem("user")) || null;
-  });
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const [studentData, setStudentData] = useState(() => {
-    if (user) {
-      return students.find((s) => s.username === user.username) || null;
-    }
-    return null;
-  });
-
-  // Sync studentData when user changes
+  // Load user on refresh
   useEffect(() => {
-    if (user) {
-      const fullData = students.find((s) => s.username === user.username);
-      setStudentData(fullData || null);
-    } else {
-      setStudentData(null);
+    const storedUser = localStorage.getItem("user");
+    const storedToken = localStorage.getItem("token");
+
+    if (storedUser && storedToken) {
+      setUser(JSON.parse(storedUser));
+      setToken(storedToken);
     }
-  }, [user]);
 
-  // loginUser now expects username & password
-  const loginUser = (username, password) => {
-    const found = students.find(
-      (u) => u.username === username && u.password === password
-    );
+    setLoading(false);
+  }, []);
 
-    if (!found)
-      return { success: false, message: "Invalid username or password" };
+  // 🔐 LOGIN (REAL BACKEND)
+  const loginUser = async (username, password) => {
+    try {
+      const res = await fetch("https://qelem-backend.onrender.com/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
 
-    setUser(found);
-    localStorage.setItem("user", JSON.stringify(found));
+      const data = await res.json();
 
-    // set full student data
-    const fullData = students.find((s) => s.username === found.username);
-    setStudentData(fullData || null);
+      if (!res.ok) {
+        return { success: false, message: data.message };
+      }
 
-    return { success: true, user: found };
+      setUser(data);
+      setToken(data.token);
+
+      localStorage.setItem("user", JSON.stringify(data));
+      localStorage.setItem("token", data.token);
+
+      return { success: true, user: data };
+    } catch (error) {
+      return {
+        success: false,
+        message: "Server not reachable. Try again later.",
+      };
+    }
   };
 
+  // 🚪 LOGOUT
   const logoutUser = () => {
-    localStorage.removeItem("user");
     setUser(null);
-    setStudentData(null);
+    setToken(null);
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
   };
 
   return (
     <UserContext.Provider
-      value={{ user, studentData, loginUser, logoutUser }}
+      value={{ user, token, loading, loginUser, logoutUser }}
     >
       {children}
     </UserContext.Provider>
   );
 };
-
-
-
-
-
-
-// //------------ work when backend finished --------------
-// import React, { createContext, useContext, useState, useEffect } from "react";
-
-// const UserContext = createContext();
-
-// export const useUser = () => useContext(UserContext);
-
-// export const UserProvider = ({ children }) => {
-//   const [user, setUser] = useState(null);
-
-//   //  Check for token on refresh (backend-ready)
-//   useEffect(() => {
-//     const storedUser = localStorage.getItem("user");
-//     const token = localStorage.getItem("token");
-//     if (storedUser && token) {
-//       setUser(JSON.parse(storedUser));
-//     }
-//   }, []);
-
-//   const loginUser = (userData, token) => {
-//     setUser(userData);
-//     localStorage.setItem("user", JSON.stringify(userData));
-//     localStorage.setItem("token", token); // backend token
-//   };
-
-//   const logoutUser = () => {
-//     setUser(null);
-//     localStorage.removeItem("user");
-//     localStorage.removeItem("token");
-//   };
-
-//   return (
-//     <UserContext.Provider value={{ user, loginUser, logoutUser }}>
-//       {children}
-//     </UserContext.Provider>
-//   );
-// };

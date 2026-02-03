@@ -20,7 +20,7 @@ const CourseContent = ({ topic, termTopics = [], onSelectTopic }) => {
   };
 
   return (
-    <div className="p-4 flex flex-col">
+    <div className="sm:px-6 sm:mt-0 mt-10 flex flex-col">
       {/* Title */}
       <h2 className="text-2xl font-bold mb-2 text-[#0b4e4e]">{topic.subTitle}</h2>
 

@@ -1,50 +1,81 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useState, useContext, useEffect } from "react";
 
-const ThemeContext = createContext();
+// Create context
+const ThemeContext = createContext(null);
 
+// LIGHT THEME
+const lightTheme = {
+  name: "light",
+  colors: {
+    background: "#FFFFFF",
+    text: "#212529",
+    hero1: "#F0F5F7",
+    hero2: "#EBF1FB",
+    hero3: "#101922",
+    heading: "#111827",
+    heading2: "#2a2b34",
+    primary: "#5963F3",
+    secondary_primary: "#f1f5f4",
+    primaryHover: "#0b4e4ecb",
+    surface: "#202124",
+    contrast: "#EBEBF1",
+    nav_bg: "#F0F4F4",
+    nav_text: "#868A9E",
+    text2: "#EC8036",
+  },
+};
+
+// DARK THEME
+const darkTheme = {
+  name: "dark",
+  colors: {
+    background: "#0F172A",
+    text: "#E5E7EB",
+    hero1: "#020617",
+    hero2: "#020617",
+    hero3: "#020617",
+    heading: "#F9FAFB",
+    heading2: "#E5E7EB",
+    primary: "#6366F1",
+    secondary_primary: "#1E293B",
+    primaryHover: "#818CF8",
+    surface: "#020617",
+    contrast: "#020617",
+    nav_bg: "#020617",
+    nav_text: "#CBD5E1",
+    text2: "#F59E0B",
+  },
+};
+
+// ThemeProvider
 export const ThemeProvider = ({ children }) => {
- 
-  // light theme    
-  const lightTheme = {
-    colors: {
-      background: "#FFFFFF",
-      text: "#212529",
-      hero1: '#F0F5F7',
-      hero2: '#EBF1FB',
-      hero3: '#101922',
-      heading2: '#2a2b34',
-      heading: "#111827",
-      primary: "#5963F3",
-      secondary_primary: "#f1f5f4",
-      primaryHover: "#0b4e4ecb",
-      surface: "#202124",
-      contrast: "#EBEBF1",
-      nav_bg : "#F0F4F4",
-      nav_text: '#868A9E',
-      text2: '#EC8036',
-    },
-  };
-
-  // dark theme 
-  const darkTheme = {
-    colors: {
-      background: "#0f172a",
-     
-      text: "#e5e7eb",
-      heading: "#f8fafc",
-      primary: "#14b8a6",
-      primaryHover: "#0d9488",
-      surface: "#1e293b",
-      contrast: "#ffffff",
-    },
-  };
-
   const [theme, setTheme] = useState(lightTheme);
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  //Theme switch function (optional but ready)
+  // Load saved theme
+  useEffect(() => {
+    const saved = localStorage.getItem("theme");
+    setTheme(saved === "dark" ? darkTheme : lightTheme);
+    setIsInitialized(true);
+  }, []);
+
+  // Apply theme changes
+  useEffect(() => {
+    if (!isInitialized) return;
+
+    localStorage.setItem("theme", theme.name);
+
+    if (theme.name === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [theme, isInitialized]);
+
+  // Toggle theme
   const toggleTheme = () => {
     setTheme((prev) =>
-      prev === lightTheme ? darkTheme : lightTheme
+      prev.name === "light" ? darkTheme : lightTheme
     );
   };
 
@@ -55,63 +86,10 @@ export const ThemeProvider = ({ children }) => {
   );
 };
 
-// Custom hook
-
-export const useTheme = () => useContext(ThemeContext);
-
-
-
-
-// import { createContext, useContext, useState } from "react";
-
-// const ThemeContext = createContext();
-
-// export const ThemeProvider = ({ children }) => {
- 
-//   // light theme    
-//   const lightTheme = {
-//     colors: {
-//       background: "#f1f5f4",
-//       text: "#212529",
-//       heading: "#2d465e",
-//       primary: "#0b4e4e",
-//       secondary_primary: "#306969d6",
-//       primaryHover: "#0b4e4ecb",
-//       surface: "#ffffff",
-//       contrast: "#ffffff",
-//       nav_bg : "#F0F4F4",
-//     },
-//   };
-
-//   // dark theme 
-//   const darkTheme = {
-//     colors: {
-//       background: "#0f172a",
-//       text: "#e5e7eb",
-//       heading: "#f8fafc",
-//       primary: "#14b8a6",
-//       primaryHover: "#0d9488",
-//       surface: "#1e293b",
-//       contrast: "#ffffff",
-//     },
-//   };
-
-//   const [theme, setTheme] = useState(lightTheme);
-
-//   //Theme switch function (optional but ready)
-//   const toggleTheme = () => {
-//     setTheme((prev) =>
-//       prev === lightTheme ? darkTheme : lightTheme
-//     );
-//   };
-
-//   return (
-//     <ThemeContext.Provider value={{ theme, toggleTheme }}>
-//       {children}
-//     </ThemeContext.Provider>
-//   );
-// };
-
-// // Custom hook
-
-// export const useTheme = () => useContext(ThemeContext);
+// Hook
+export const useTheme = () => {
+  const context = useContext(ThemeContext);
+  if (!context)
+    throw new Error("useTheme must be used within ThemeProvider");
+  return context;
+};
