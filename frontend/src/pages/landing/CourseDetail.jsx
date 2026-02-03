@@ -1,28 +1,35 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import courseData from "../../assets/data/course_detail.js";
 import Page_Title from "../../components/landing/Page_Title.jsx";
 import CourseDetails_section from "../../components/landing/course/CourseDetails_section.jsx";
-
-
 
 const CourseDetail = () => {
   const { id } = useParams();
 
-  const [detailCourses, setDetailCourses] = useState([]);
+  const [courseDetail, setCourseDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    try {
-      setDetailCourses(courseData); //  Load local data
-      setLoading(false);
-    } catch (err) {
-      console.error(err);
-      setError("Failed to load course details.");
-      setLoading(false);
-    }
-  }, []);
+    const fetchCourse = async () => {
+      try {
+        const res = await fetch(`https://qelem-backend.onrender.com/api/courses/${id}`);
+        if (!res.ok) {
+          const data = await res.json();
+          throw new Error(data.message || "Failed to fetch course details");
+        }
+        const data = await res.json();
+        setCourseDetail(data);
+      } catch (err) {
+        console.error(err);
+        setError(err.message || "Something went wrong");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCourse();
+  }, [id]);
 
   if (loading) {
     return (
@@ -40,11 +47,7 @@ const CourseDetail = () => {
     );
   }
 
-  const course_detail = detailCourses.find(
-    (c) => Number(c.id) === Number(id)
-  );
-
-  if (!course_detail) {
+  if (!courseDetail) {
     return (
       <div className="min-h-screen flex items-center justify-center text-gray-600">
         Course not found.
@@ -54,8 +57,12 @@ const CourseDetail = () => {
 
   return (
     <div>
-      <Page_Title subtitle_description={course_detail.description} subtitile={course_detail.name} title="" />
-      <CourseDetails_section course_detail={course_detail} />
+      <Page_Title
+        subtitle_description={courseDetail.fullDescription || courseDetail.title}
+        subtitile={courseDetail.title}
+        title=""
+      />
+      <CourseDetails_section course_detail={courseDetail} />
     </div>
   );
 };

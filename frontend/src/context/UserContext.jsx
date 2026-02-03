@@ -8,7 +8,7 @@ export const UserProvider = ({ children }) => {
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Load user on refresh
+  // 🔄 HYDRATE AUTH ON REFRESH
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     const storedToken = localStorage.getItem("token");
@@ -21,7 +21,6 @@ export const UserProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
-  // 🔐 LOGIN (REAL BACKEND)
   const loginUser = async (username, password) => {
     try {
       const res = await fetch("https://qelem-backend.onrender.com/api/auth/login", {
@@ -38,25 +37,19 @@ export const UserProvider = ({ children }) => {
 
       setUser(data);
       setToken(data.token);
-
       localStorage.setItem("user", JSON.stringify(data));
       localStorage.setItem("token", data.token);
 
       return { success: true, user: data };
-    } catch (error) {
-      return {
-        success: false,
-        message: "Server not reachable. Try again later.",
-      };
+    } catch {
+      return { success: false, message: "Server unreachable" };
     }
   };
 
-  // 🚪 LOGOUT
   const logoutUser = () => {
     setUser(null);
     setToken(null);
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
+    localStorage.clear();
   };
 
   return (

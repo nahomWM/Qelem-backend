@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom"; // <-- useParams added
 import Page_Title from "../../components/landing/Page_Title";
 import PaymentUI from "../../components/landing/payment/PaymentUI";
 import { useTheme } from "../../context/ThemeContext";
@@ -16,20 +16,21 @@ const emailIsValid = (email) =>
 
 const Registration = () => {
   const navigate = useNavigate();
+  const { id: courseId } = useParams(); // <-- Get courseId from URL
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState({});
   const [isPaymentConfirmed, setIsPaymentConfirmed] = useState(false);
   const { theme } = useTheme();
 
-
-  
   const [paymentMethod, setPaymentMethod] = useState("");
   const [selectedPlan, setSelectedPlan] = useState("one");
   const [paymentReceipt, setPaymentReceipt] = useState(null);
   const [totalAmount, setTotalAmount] = useState(0);
 
+  const [courseData, setCourseData] = useState(null);
+  const [loadingCourse, setLoadingCourse] = useState(true);
+
   const [personalData, setPersonalData] = useState({
-    program_type: "",
     first_name: "",
     last_name: "",
     email: "",
@@ -44,12 +45,37 @@ const Registration = () => {
     confirm_password: "",
   });
 
+  // Fetch course details from backend
+  useEffect(() => {
+    const fetchCourse = async () => {
+      try {
+        const res = await fetch(`https://qelem-backend.onrender.com/api/courses/${courseId}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Course not found");
+        setCourseData(data);
+        setTotalAmount(data.price); // <-- set initial totalAmount from course price
+        setLoadingCourse(false);
+      } catch (err) {
+        console.error(err);
+        setLoadingCourse(false);
+        alert("Failed to load course details");
+      }
+    };
+    fetchCourse();
+  }, [courseId]);
+
+  if (loadingCourse) {
+    return <div className="min-h-screen flex items-center justify-center">Loading course...</div>;
+  }
+
+  if (!courseData) {
+    return <div className="min-h-screen flex items-center justify-center text-red-600">Course not found</div>;
+  }
+
   const handlePersonalChange = (e) => {
     const { name, value } = e.target;
     setPersonalData((p) => ({ ...p, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: "" }));
-    // clear related errors (e.g., email format)
-    if (name === "email") setErrors((prev) => ({ ...prev, email: "" }));
   };
 
   const handleAccountChange = (e) => {
@@ -63,10 +89,7 @@ const Registration = () => {
 
   const validateStep1 = () => {
     const newErrors = {};
-
-    // required personal fields
     const requiredPersonal = [
-      "program_type",
       "first_name",
       "last_name",
       "email",
@@ -79,13 +102,10 @@ const Registration = () => {
         newErrors[key] = "Please fill this field";
       }
     });
-
-    // email format
     if (personalData.email && !emailIsValid(personalData.email)) {
       newErrors.email = "Enter a valid email address";
     }
 
-    // required account fields
     const requiredAccount = ["username", "password", "confirm_password"];
     requiredAccount.forEach((key) => {
       if (!accountData[key] || accountData[key].toString().trim() === "") {
@@ -93,7 +113,6 @@ const Registration = () => {
       }
     });
 
-    // password match (only if both provided)
     if (
       accountData.password &&
       accountData.confirm_password &&
@@ -109,72 +128,58 @@ const Registration = () => {
   const goToPayment = () => {
     if (validateStep1()) {
       setStep(2);
-    } else {
-      // focus first error field (optional): find first key and focus by name
-      const firstKey = Object.keys(errors)[0];
-      if (firstKey) {
-        const el = document.getElementsByName(firstKey)[0];
-        if (el) el.focus();
-      }
     }
   };
 
   const handleFinalSubmit = async (e) => {
-  e.preventDefault();
-  setIsPaymentConfirmed(false);
+    e.preventDefault();
+    setIsPaymentConfirmed(false);
 
-  // ✅ Build final submission payload
-  const submissionData = {
-    personalData: {
-      ...personalData,
-    },
-
-    accountData: {
-      username: accountData.username,
-      password: accountData.password,
-    },
-
-    payment: {
-      method: paymentMethod,        // "chapa" | "bank"
-      plan: selectedPlan,           // "one" | "all"
-      months: selectedProgram.months,
-      pricePerMonth: selectedProgram.pricePerMonth,
-      totalAmount: totalAmount,
-      status: paymentMethod === "chapa" ? "paid" : "pending",
-
-      receiptImage:
-        paymentMethod === "bank" ? paymentReceipt : null,
-    },
-
-    createdAt: new Date().toISOString(),
-   
+    // Build submission payload for backend
+     // ✅ Build payload for backend
+  const payload = {
+    username: accountData.username,
+    password: accountData.password,
+    fullName: `${personalData.first_name} ${personalData.last_name}`,
+    email: personalData.email,
+    phoneNumber: personalData.phone_number,
+    educationLevel: personalData.education_level,
+    role: "student",
+    courseId: personalData.courseId, // make sure you set it from useParams()
+    receipt: paymentMethod === "bank" ? paymentReceipt : null,
   };
 
-  console.log("✅ READY FOR DATABASE:", submissionData);
+  try {
+    const res = await fetch("https://qelem-backend.onrender.com/api/auth/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload), // use payload here
+    });
 
-  /*
-  REAL API CALL (later)
-  await fetch("http://localhost:5000/register", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(submissionData),
-  });
-  */
+    const data = await res.json();
 
-  navigate("/registerSuccess");
+    if (!res.ok) {
+      throw new Error(data.message || "Registration failed");
+    }
+
+    console.log("✅ Registration successful:", data);
+
+    navigate("/registerSuccess");
+  } catch (err) {
+    console.error("❌ Registration error:", err.message);
+    alert(err.message);
+  }
 };
 
-
+  // Compute selected plan amount if needed
   const selectedProgram =
-    programPricing[personalData.program_type] || { months: 0, pricePerMonth: 0 };
+    programPricing[selectedPlan] || { months: 0, pricePerMonth: 0 };
 
-  // helper for input border classes: default black, red on error
   const inputClass = (fieldName) =>
     `w-full rounded-lg p-4 ${errors[fieldName] ? "border-red-500 border" : "border-black border"}`;
-
-  const selectClass = inputClass; // same style for selects
+  const selectClass = inputClass;
 
   return (
     <div>
@@ -185,6 +190,7 @@ const Registration = () => {
           onSubmit={handleFinalSubmit}
           className="w-full max-w-6xl bg-white rounded-2xl shadow-xl p-10 space-y-8"
         >
+          {/* STEP INDICATOR */}
           <div className="flex items-center justify-between">
             <div className={`font-semibold ${step === 1 ? "text-black" : "text-gray-400"}`}>
               1. Fill Form
@@ -194,26 +200,10 @@ const Registration = () => {
             </div>
           </div>
 
+          {/* STEP 1: PERSONAL & ACCOUNT */}
           {step === 1 && (
             <>
               <h2 className="text-2xl font-bold text-gray-800">Personal & Account Information</h2>
-
-              <div>
-                <label className="block mb-2 font-medium">Course Type</label>
-                <select
-                  name="program_type"
-                  value={personalData.program_type}
-                  onChange={handlePersonalChange}
-                  className={selectClass("program_type")}
-                >
-                  <option value="">Select Program</option>
-                  <option value="intro">Intro To Web Development</option>
-                  <option value="frontend">Frontend Development</option>
-                  <option value="backend">Backend Development</option>
-                  <option value="fullstack">Full Stack Development</option>
-                </select>
-                {errors.program_type && <p className="text-sm text-red-500 mt-1">{errors.program_type}</p>}
-              </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div>
@@ -224,9 +214,7 @@ const Registration = () => {
                     placeholder="First Name"
                     className={inputClass("first_name")}
                   />
-                  {errors.first_name && <p className="text-sm text-red-500 mt-1">{errors.first_name}</p>}
                 </div>
-
                 <div>
                   <input
                     name="last_name"
@@ -235,21 +223,17 @@ const Registration = () => {
                     placeholder="Last Name"
                     className={inputClass("last_name")}
                   />
-                  {errors.last_name && <p className="text-sm text-red-500 mt-1">{errors.last_name}</p>}
                 </div>
-
                 <div>
                   <input
                     name="email"
                     value={personalData.email}
                     onChange={handlePersonalChange}
                     placeholder="Email"
-                    className={inputClass("email")}
                     type="email"
+                    className={inputClass("email")}
                   />
-                  {errors.email && <p className="text-sm text-red-500 mt-1">{errors.email}</p>}
                 </div>
-
                 <div>
                   <input
                     name="phone_number"
@@ -258,9 +242,7 @@ const Registration = () => {
                     placeholder="Phone Number"
                     className={inputClass("phone_number")}
                   />
-                  {errors.phone_number && <p className="text-sm text-red-500 mt-1">{errors.phone_number}</p>}
                 </div>
-
                 <div>
                   <input
                     name="telegram"
@@ -269,9 +251,7 @@ const Registration = () => {
                     placeholder="Telegram Username"
                     className={inputClass("telegram")}
                   />
-                  {errors.telegram && <p className="text-sm text-red-500 mt-1">{errors.telegram}</p>}
                 </div>
-
                 <div>
                   <select
                     name="education_level"
@@ -285,49 +265,36 @@ const Registration = () => {
                     <option value="Graduate">Graduate</option>
                     <option value="Other">Other</option>
                   </select>
-                  {errors.education_level && <p className="text-sm text-red-500 mt-1">{errors.education_level}</p>}
                 </div>
               </div>
 
-              <div>
-                <h3 className="font-semibold mb-3 mt-4">Create Account</h3>
+              {/* ACCOUNT INFO */}
+              <div className="mt-4">
+                <h3 className="font-semibold mb-3">Create Account</h3>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  <div>
-                    <input
-                      name="username"
-                      value={accountData.username}
-                      onChange={handleAccountChange}
-                      placeholder="Username"
-                      className={inputClass("username")}
-                    />
-                    {errors.username && <p className="text-sm text-red-500 mt-1">{errors.username}</p>}
-                  </div>
-
-                  <div>
-                    <input
-                      name="password"
-                      value={accountData.password}
-                      onChange={handleAccountChange}
-                      placeholder="Password"
-                      type="password"
-                      className={inputClass("password")}
-                    />
-                    {errors.password && <p className="text-sm text-red-500 mt-1">{errors.password}</p>}
-                  </div>
-
-                  <div>
-                    <input
-                      name="confirm_password"
-                      value={accountData.confirm_password}
-                      onChange={handleAccountChange}
-                      placeholder="Confirm Password"
-                      type="password"
-                      className={inputClass("confirm_password")}
-                    />
-                    {errors.confirm_password && (
-                      <p className="text-sm text-red-500 mt-1">{errors.confirm_password}</p>
-                    )}
-                  </div>
+                  <input
+                    name="username"
+                    value={accountData.username}
+                    onChange={handleAccountChange}
+                    placeholder="Username"
+                    className={inputClass("username")}
+                  />
+                  <input
+                    name="password"
+                    value={accountData.password}
+                    onChange={handleAccountChange}
+                    placeholder="Password"
+                    type="password"
+                    className={inputClass("password")}
+                  />
+                  <input
+                    name="confirm_password"
+                    value={accountData.confirm_password}
+                    onChange={handleAccountChange}
+                    placeholder="Confirm Password"
+                    type="password"
+                    className={inputClass("confirm_password")}
+                  />
                 </div>
               </div>
 
@@ -335,11 +302,8 @@ const Registration = () => {
                 <button
                   type="button"
                   onClick={goToPayment}
-                  className="w-full cursor-pointer lg:w-[50%] bg-black text-white py-4 rounded-xl font-semibold"
-                  style={{
-                backgroundColor: theme.colors.primary,
-                color: theme.colors.contrast,
-              }}
+                  className="w-full cursor-pointer lg:w-[50%] py-4 rounded-xl font-semibold"
+                  style={{ backgroundColor: theme.colors.primary, color: theme.colors.contrast }}
                 >
                   Next → Payment
                 </button>
@@ -347,43 +311,39 @@ const Registration = () => {
             </>
           )}
 
+          {/* STEP 2: PAYMENT */}
           {step === 2 && (
             <>
-              
-
               <PaymentUI
-                  months={selectedProgram.months}
-                  pricePerMonth={selectedProgram.pricePerMonth}
-                  onPaymentConfirmed={setIsPaymentConfirmed}
-                  setPaymentMethod={setPaymentMethod}
-                  setSelectedPlan={setSelectedPlan}
-                  setPaymentReceipt={setPaymentReceipt}
-                  setTotalAmount={setTotalAmount}
-                />
+                months={selectedProgram.months}
+                pricePerMonth={courseData.price}
+                onPaymentConfirmed={setIsPaymentConfirmed}
+                setPaymentMethod={setPaymentMethod}
+                setSelectedPlan={setSelectedPlan}
+                setPaymentReceipt={setPaymentReceipt}
+                setTotalAmount={setTotalAmount}
+              />
 
-                <div className="flex justify-between gap-4 pt-15">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="w-1/3 border border-black py-4 rounded-xl font-semibold"
-                  >
-                    ← Back
-                  </button>
-
-                  <button
-                    type="submit"
-                    disabled={!isPaymentConfirmed}
-                    className={`w-1/2 py-4 rounded-xl font-semibold ${
-                      isPaymentConfirmed
-                        ? "bg-green-400 text-white cursor-pointer"
-                        : "bg-gray-400 text-white cursor-not-allowed"
-                    }`}
-                     
-                          >
-                    Submit Registration
-                  </button>
-                </div>
-
+              <div className="flex justify-between gap-4 pt-15">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="w-1/3 border border-black py-4 rounded-xl font-semibold"
+                >
+                  ← Back
+                </button>
+                <button
+                  type="submit"
+                  disabled={!isPaymentConfirmed}
+                  className={`w-1/2 py-4 rounded-xl font-semibold ${
+                    isPaymentConfirmed
+                      ? "bg-green-400 text-white cursor-pointer"
+                      : "bg-gray-400 text-white cursor-not-allowed"
+                  }`}
+                >
+                  Submit Registration
+                </button>
+              </div>
             </>
           )}
         </form>

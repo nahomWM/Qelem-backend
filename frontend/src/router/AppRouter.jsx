@@ -67,7 +67,7 @@ const AppRouter = () => {
         { path: "coursedetail/:id", element: <CourseDetail /> },
         { path: "contact", element: <Contact /> },
         { path: "event", element: <Event /> },
-        { path: "register", element: <Registration /> },
+        { path: "register/:id", element: <Registration /> },
         { path: "registersuccess", element: <RegisterSuccess /> },
       ],
     },

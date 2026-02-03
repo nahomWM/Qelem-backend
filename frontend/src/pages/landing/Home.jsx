@@ -8,6 +8,8 @@ import SectionTitle from '../../components/landing/SectionTitle'
 import About_section from '../../components/landing/about/About_section'
 import HowItWorks from '../../components/landing/HowItWorks'
 import FAQSection from '../../components/landing/FAQSection'
+import Course from '../student/Course'
+import Courses from './Courses'
 
 const Home = () => {
   return (
