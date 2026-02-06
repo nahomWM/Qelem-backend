@@ -38,6 +38,16 @@ const userSchema = mongoose.Schema(
             type: String,
             required: true,
         },
+        country: {
+            type: String,
+        },
+        city: {
+            type: String,
+        },
+        gender: {
+            type: String,
+            enum: ['male', 'female'],
+        },
         profile: {
             bio: String,
             skills: [String],

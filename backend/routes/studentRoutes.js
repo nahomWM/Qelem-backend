@@ -25,6 +25,7 @@ router.use(protect); // All student routes are protected
 
 router.get('/dashboard', getDashboard);
 router.get('/profile', getProfile);
+router.get('/profile/full', getStudentProfileFull);
 router.put('/profile', updateProfile);
 router.get('/courses', getStudentCourses);
 router.get('/courses/:courseId/terms', getCourseTerms);

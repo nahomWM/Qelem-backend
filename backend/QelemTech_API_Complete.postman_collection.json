@@ -1,2037 +1,408 @@
 {
-    "info": {
-        "_postman_id": "qelemtech-complete-api",
-        "name": "QelemTech API - Complete",
-        "description": "Complete API collection for QelemTech platform with all endpoints",
-        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-    },
-    "item": [
-        {
-            "name": "1. Authentication",
-            "item": [
-                {
-                    "name": "Register Student",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"username\": \"student1\",\n    \"email\": \"student1@example.com\",\n    \"password\": \"password123\",\n    \"fullName\": \"John Doe\",\n    \"phoneNumber\": \"0911223344\",\n    \"educationLevel\": \"Degree\",\n    \"courseId\": \"COURSE_ID_HERE\",\n    \"receipt\": \"/uploads/receipts/receipt1.jpg\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/auth/register",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "auth",
-                                "register"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Login",
-                    "event": [
-                        {
-                            "listen": "test",
-                            "script": {
-                                "exec": [
-                                    "var jsonData = pm.response.json();",
-                                    "pm.environment.set(\"token\", jsonData.token);",
-                                    "pm.environment.set(\"userId\", jsonData._id);"
-                                ]
-                            }
-                        }
-                    ],
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"username\": \"student1\",\n    \"password\": \"password123\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/auth/login",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "auth",
-                                "login"
-                            ]
-                        }
-                    }
-                }
-            ]
-        },
-        {
-            "name": "2. Public Endpoints",
-            "item": [
-                {
-                    "name": "Get All Courses",
-                    "request": {
-                        "method": "GET",
-                        "url": {
-                            "raw": "{{baseUrl}}/courses",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "courses"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Course By ID",
-                    "request": {
-                        "method": "GET",
-                        "url": {
-                            "raw": "{{baseUrl}}/courses/{{courseId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "courses",
-                                "{{courseId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Testimonials",
-                    "request": {
-                        "method": "GET",
-                        "url": {
-                            "raw": "{{baseUrl}}/testimonials",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "testimonials"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get FAQs",
-                    "request": {
-                        "method": "GET",
-                        "url": {
-                            "raw": "{{baseUrl}}/faqs",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "faqs"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Events",
-                    "request": {
-                        "method": "GET",
-                        "url": {
-                            "raw": "{{baseUrl}}/events",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "events"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Contacts",
-                    "request": {
-                        "method": "GET",
-                        "url": {
-                            "raw": "{{baseUrl}}/contacts",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "contacts"
-                            ]
-                        }
-                    }
-                }
-            ]
-        },
-        {
-            "name": "3. Student Dashboard",
-            "item": [
-                {
-                    "name": "Get Dashboard Stats",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/student/dashboard",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "dashboard"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Student Profile",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/student/profile",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "profile"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Update Student Profile",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"fullName\": \"John Updated\",\n    \"email\": \"john.updated@example.com\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/student/profile",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "profile"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Enrolled Courses",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/student/courses",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "courses"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Course Terms (with lock status)",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/student/courses/{{courseId}}/terms",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "courses",
-                                "{{courseId}}",
-                                "terms"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Assessments for Term",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/student/assessments/{{termId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "assessments",
-                                "{{termId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Submit Quiz",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"quizId\": \"quiz123\",\n    \"answers\": [\"A\", \"B\", \"C\"]\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/student/quiz/submit",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "quiz",
-                                "submit"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Submit Test",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"testId\": \"test123\",\n    \"answers\": [\"A\", \"B\", \"C\"]\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/student/test/submit",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "test",
-                                "submit"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Submit Project",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"projectId\": \"project123\",\n    \"submissionFile\": \"/uploads/projects/myproject.zip\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/student/project/submit",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "project",
-                                "submit"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Course Progress",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/student/progress/{{courseId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "progress",
-                                "{{courseId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Submit Payment",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"courseId\": \"{{courseId}}\",\n    \"bankName\": \"CBE\",\n    \"bankCode\": \"CBE123\",\n    \"amount\": 500,\n    \"plan\": \"one month\",\n    \"receipt\": \"/uploads/receipts/month2.jpg\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/student/payment",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "payment"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Payment History",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/student/payments",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "payments"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Certificate",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/student/certificate/{{courseId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "student",
-                                "certificate",
-                                "{{courseId}}"
-                            ]
-                        }
-                    }
-                }
-            ]
-        },
-        {
-            "name": "4. Instructor Flow",
-            "item": [
-                {
-                    "name": "Get Instructor Dashboard",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/dashboard",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "dashboard"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Instructor Profile",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/profile",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "profile"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Update Instructor Profile",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"firstName\": \"Jane\",\n    \"lastName\": \"Smith\",\n    \"email\": \"jane.smith@example.com\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/profile",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "profile"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Assigned Courses",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/courses",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "courses"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Propose New Course",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"title\": \"Advanced Node.js\",\n    \"description\": \"Learn advanced Node.js patterns\",\n    \"price\": 1000,\n    \"level\": \"advanced\",\n    \"durationMonths\": 3\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/courses",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "courses"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Propose Course Update",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"title\": \"Updated Course Title\",\n    \"description\": \"Updated description\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/courses/{{courseId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "courses",
-                                "{{courseId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Course Terms",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/courses/{{courseId}}/terms",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "courses",
-                                "{{courseId}}",
-                                "terms"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Add Term",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"title\": \"Term 1\",\n    \"termNumber\": 1,\n    \"startDate\": \"2026-02-01\",\n    \"endDate\": \"2026-03-01\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/courses/{{courseId}}/terms",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "courses",
-                                "{{courseId}}",
-                                "terms"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Add Lesson",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"title\": \"Introduction to JavaScript\",\n    \"description\": \"Learn the basics\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/courses/{{courseId}}/terms/1/lessons",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "courses",
-                                "{{courseId}}",
-                                "terms",
-                                "1",
-                                "lessons"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Add Material to Lesson",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"title\": \"JavaScript Guide PDF\",\n    \"url\": \"/uploads/materials/js-guide.pdf\",\n    \"type\": \"pdf\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/courses/{{courseId}}/terms/1/lessons/0/materials",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "courses",
-                                "{{courseId}}",
-                                "terms",
-                                "1",
-                                "lessons",
-                                "0",
-                                "materials"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Add Quiz to Lesson",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"title\": \"JavaScript Basics Quiz\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/courses/{{courseId}}/terms/1/lessons/0/quizzes",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "courses",
-                                "{{courseId}}",
-                                "terms",
-                                "1",
-                                "lessons",
-                                "0",
-                                "quizzes"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Add Question to Quiz",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"question\": \"What is a variable?\",\n    \"options\": [\"A container\", \"A function\", \"A loop\", \"None\"],\n    \"correctAnswer\": \"A container\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/courses/{{courseId}}/terms/1/lessons/0/quizzes/0/questions",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "courses",
-                                "{{courseId}}",
-                                "terms",
-                                "1",
-                                "lessons",
-                                "0",
-                                "quizzes",
-                                "0",
-                                "questions"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Add Project to Lesson",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"title\": \"Build a Calculator\",\n    \"description\": \"Create a simple calculator app\",\n    \"deadline\": \"2026-03-15\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/courses/{{courseId}}/terms/1/lessons/0/projects",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "courses",
-                                "{{courseId}}",
-                                "terms",
-                                "1",
-                                "lessons",
-                                "0",
-                                "projects"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Add Lesson Text",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"text\": \"This is the lesson content...\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/courses/{{courseId}}/terms/1/lessons/0/text",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "courses",
-                                "{{courseId}}",
-                                "terms",
-                                "1",
-                                "lessons",
-                                "0",
-                                "text"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Students",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/students",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "students"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Student Progress",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/students/{{studentId}}/progress",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "students",
-                                "{{studentId}}",
-                                "progress"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Send Reminder to Student",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/students/{{studentId}}/reminder",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "students",
-                                "{{studentId}}",
-                                "reminder"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Course Assignments",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/courses/{{courseId}}/assignments",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "courses",
-                                "{{courseId}}",
-                                "assignments"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Grade Assignment",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"grade\": 85,\n    \"feedback\": \"Good work!\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/courses/{{courseId}}/assignments/{{projectId}}/grade",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "courses",
-                                "{{courseId}}",
-                                "assignments",
-                                "{{projectId}}",
-                                "grade"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Send Feedback",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"feedback\": \"Please review the async/await section\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/instructor/{{userId}}/courses/{{courseId}}/assignments/{{projectId}}/feedback",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "instructor",
-                                "{{userId}}",
-                                "courses",
-                                "{{courseId}}",
-                                "assignments",
-                                "{{projectId}}",
-                                "feedback"
-                            ]
-                        }
-                    }
-                }
-            ]
-        },
-        {
-            "name": "5. Admin Flow",
-            "item": [
-                {
-                    "name": "Get Dashboard Stats",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/dashboard/stats",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "dashboard",
-                                "stats"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Pending Users",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/pending-users",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "pending-users"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Approve User",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/users/{{studentId}}/approve",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "users",
-                                "{{studentId}}",
-                                "approve"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Reject User",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/users/{{studentId}}/reject",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "users",
-                                "{{studentId}}",
-                                "reject"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get All Users",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/users",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "users"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Users By Role",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/users/role/student",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "users",
-                                "role",
-                                "student"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Update User Status",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"status\": \"blocked\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/users/{{userId}}/status",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "users",
-                                "{{userId}}",
-                                "status"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Update User Role",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"role\": \"instructor\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/users/{{userId}}/role",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "users",
-                                "{{userId}}",
-                                "role"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Delete User",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/users/{{userId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "users",
-                                "{{userId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get All Payments",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/payments",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "payments"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Approve Payment",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/payments/{{paymentId}}/approve",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "payments",
-                                "{{paymentId}}",
-                                "approve"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Reject Payment",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/payments/{{paymentId}}/reject",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "payments",
-                                "{{paymentId}}",
-                                "reject"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get All Courses",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/courses",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "courses"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Course Approvals",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/course-approvals",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "course-approvals"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Create Course",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"title\": \"React Fundamentals\",\n    \"description\": \"Learn React from scratch\",\n    \"durationMonths\": 2,\n    \"price\": 800,\n    \"instructor\": \"INSTRUCTOR_ID\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/courses",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "courses"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Update Course",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"title\": \"Updated Course Title\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/courses/{{courseId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "courses",
-                                "{{courseId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Update Course Status",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"status\": \"approved\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/courses/{{courseId}}/status",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "courses",
-                                "{{courseId}}",
-                                "status"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Delete Course",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/courses/{{courseId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "courses",
-                                "{{courseId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Get Course Revisions",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/course-revisions",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "course-revisions"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Approve Course Revision",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/course-revisions/{{revisionId}}/approve",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "course-revisions",
-                                "{{revisionId}}",
-                                "approve"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Add Term",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"courseId\": \"{{courseId}}\",\n    \"termNumber\": 1,\n    \"startDate\": \"2026-02-01\",\n    \"endDate\": \"2026-03-01\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/admin/terms",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "admin",
-                                "terms"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Create Testimonial",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"name\": \"John Doe\",\n    \"role\": \"Software Engineer\",\n    \"message\": \"Great platform!\",\n    \"rating\": 5,\n    \"highlight\": true\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/testimonials",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "testimonials"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Update Testimonial",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"message\": \"Updated message\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/testimonials/{{testimonialId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "testimonials",
-                                "{{testimonialId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Delete Testimonial",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/testimonials/{{testimonialId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "testimonials",
-                                "{{testimonialId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Create Event",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"name\": \"Tech Meetup\",\n    \"description\": \"Monthly tech meetup\",\n    \"date\": \"2026-02-15\",\n    \"time\": \"18:00\",\n    \"locationType\": \"online\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/events",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "events"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Update Event",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"name\": \"Updated Event Name\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/events/{{eventId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "events",
-                                "{{eventId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Delete Event",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/events/{{eventId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "events",
-                                "{{eventId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Create FAQ",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"question\": \"How do I enroll?\",\n    \"answer\": \"Click the enroll button\",\n    \"category\": \"Enrollment\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/faqs",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "faqs"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Update FAQ",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"answer\": \"Updated answer\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/faqs/{{faqId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "faqs",
-                                "{{faqId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Delete FAQ",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/faqs/{{faqId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "faqs",
-                                "{{faqId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Create Contact",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"type\": \"email\",\n    \"value\": \"info@qelemtech.com\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/contacts",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "contacts"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Update Contact",
-                    "request": {
-                        "method": "PUT",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"value\": \"support@qelemtech.com\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/contacts/{{contactId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "contacts",
-                                "{{contactId}}"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Delete Contact",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/contacts/{{contactId}}",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "contacts",
-                                "{{contactId}}"
-                            ]
-                        }
-                    }
-                }
-            ]
-        }
-    ],
-    "variable": [
-        {
-            "key": "baseUrl",
-            "value": "http://localhost:5000/api"
-        },
-        {
-            "key": "token",
-            "value": ""
-        },
-        {
-            "key": "userId",
-            "value": ""
-        },
-        {
-            "key": "studentId",
-            "value": ""
-        },
-        {
-            "key": "courseId",
-            "value": ""
-        },
-        {
-            "key": "termId",
-            "value": ""
-        },
-        {
-            "key": "paymentId",
-            "value": ""
-        },
-        {
-            "key": "projectId",
-            "value": ""
-        },
-        {
-            "key": "testimonialId",
-            "value": ""
-        },
-        {
-            "key": "eventId",
-            "value": ""
-        },
-        {
-            "key": "faqId",
-            "value": ""
-        },
-        {
-            "key": "contactId",
-            "value": ""
-        },
-        {
-            "key": "revisionId",
-            "value": ""
-        }
-    ]
+	"info": {
+		"_postman_id": "848bd2d4-7225-4c6e-8833-868ed2f89f74",
+		"name": "QelemTech API Complete",
+		"description": "Complete API collection for QelemTech educational platform.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Register Student",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"student1\",\n    \"email\": \"student1@test.com\",\n    \"password\": \"password123\",\n    \"fullName\": \"Test Student\",\n    \"phoneNumber\": \"0911223344\",\n    \"educationLevel\": \"Grade 12\",\n    \"courseId\": \"{{COURSE_ID}}\",\n    \"receipt\": \"receipt_url_here\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.environment.set(\"token\", jsonData.token);",
+									"    pm.environment.set(\"userId\", jsonData._id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"admin\",\n    \"password\": \"change_this_immediately_123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Public",
+			"item": [
+				{
+					"name": "Get Courses",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/courses",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"courses"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Course Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/courses/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"courses",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{COURSE_ID}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Testimonials",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/testimonials",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"testimonials"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Admin Admin Flow",
+			"item": [
+				{
+					"name": "Dashboard Stats",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/dashboard/stats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"dashboard",
+								"stats"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Pending Users",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/pending-users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"pending-users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Approve User",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/:id/approve",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								":id",
+								"approve"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{STUDENT_ID}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Instructor Flow",
+			"item": [
+				{
+					"name": "Instructor Dashboard",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/instructor/:userId/dashboard",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"instructor",
+								":userId",
+								"dashboard"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": "{{userId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "5. Student Flow",
+			"item": [
+				{
+					"name": "Student Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/student/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"student",
+								"profile"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "6. Uploads",
+			"item": [
+				{
+					"name": "Upload Receipt",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "receipt",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/upload/receipt",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"upload",
+								"receipt"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://qelem-backend.onrender.com/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "COURSE_ID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "STUDENT_ID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "",
+			"type": "string"
+		}
+	]
 }

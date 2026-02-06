@@ -8,7 +8,6 @@ const generateToken = require('../utils/generateToken');
 const authUser = asyncHandler(async (req, res) => {
     const { username, password } = req.body;
 
-    console.log('Login attempt:', { username, password }); // Debug log
 
     const user = await User.findOne({ username });
 
@@ -26,7 +25,6 @@ const authUser = asyncHandler(async (req, res) => {
             token: generateToken(user._id),
         });
     } else {
-        console.log('Password match failed or user not found'); // Debug log
         res.status(401);
         throw new Error('Invalid username or password');
     }
@@ -43,6 +41,9 @@ const registerUser = asyncHandler(async (req, res) => {
         fullName,
         phoneNumber,
         educationLevel,
+        country,
+        city,
+        gender,
         role, // Optional, defaults to student
         courseId, // For student registration
         receipt, // Receipt image path/URL
@@ -68,6 +69,9 @@ const registerUser = asyncHandler(async (req, res) => {
         lastName,
         phoneNumber,
         educationLevel,
+        country,
+        city,
+        gender,
         role: role || 'student',
         status: role === 'admin' ? 'active' : 'pending',
     });

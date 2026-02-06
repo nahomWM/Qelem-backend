@@ -2,11 +2,15 @@ const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const connectDB = require('./config/db');
+const seedAdmin = require('./utils/seedAdmin');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 dotenv.config();
 
-connectDB();
+// Connect to Database and Seed Admin
+connectDB().then(() => {
+    seedAdmin();
+});
 
 const app = express();
 

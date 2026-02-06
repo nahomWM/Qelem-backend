@@ -18,6 +18,7 @@ Educational platform backend API built with Node.js, Express, and MongoDB.
 - MongoDB & Mongoose
 - JWT Authentication
 - Bcrypt for password hashing
+- Cloudinary for persistent file storage
 
 ## Installation
 
@@ -34,6 +35,9 @@ NODE_ENV=production
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret_key
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
 ```
 
 ## Running the Server
