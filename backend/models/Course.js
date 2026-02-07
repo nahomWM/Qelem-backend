@@ -108,6 +108,12 @@ const courseSchema = mongoose.Schema(
         image: {
             type: String, // URL or path to course image
         },
+        introVideo: {
+            type: String, // URL or path to course intro video
+        },
+        wasPrice: {
+            type: Number,
+        },
         courseType: {
             type: String,
             enum: ['online', 'onsite', 'hybrid'],

@@ -6,7 +6,7 @@ const Course = require('../models/Course');
 // @access  Public
 const getCourses = asyncHandler(async (req, res) => {
     const courses = await Course.find({ status: 'approved' })
-        .select('title category shortDescription durationMonths price')
+        .select('title category shortDescription fullDescription durationMonths price image')
         .populate('instructor', 'username firstName lastName');
 
     // Map durationMonths to duration for consistency with request
@@ -14,7 +14,8 @@ const getCourses = asyncHandler(async (req, res) => {
         id: course._id,
         title: course.title,
         category: course.category,
-        shortDescription: course.shortDescription,
+        description: course.shortDescription || course.description,
+        image: course.image,
         duration: `${course.durationMonths} months`,
         price: course.price
     }));
@@ -30,16 +31,27 @@ const getCourseById = asyncHandler(async (req, res) => {
         .populate('instructor', 'username firstName lastName email');
 
     if (course) {
+        // Format outline
+        const outline = course.terms.map((term, index) => ({
+            id: index + 1,
+            term: term.termNumber,
+            title: term.title,
+            content: term.topics.map(t => t.title).join(', ') // specific format wasn't fully clear but this seems reasonable or we use description
+        }));
+
         res.json({
             id: course._id,
             title: course.title,
-            fullDescription: course.fullDescription,
-            courseOutline: course.courseOutline,
+            description: course.fullDescription || course.description,
             skills: course.skills,
             duration: `${course.durationMonths} months`,
             price: course.price,
+            was_price: course.wasPrice,
             instructor: `${course.instructor.firstName} ${course.instructor.lastName}`,
-            level: course.level
+            level: course.level,
+            image: course.image,
+            intro_video: course.introVideo,
+            outline: outline
         });
     } else {
         res.status(404);
