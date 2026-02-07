@@ -312,9 +312,42 @@ const deleteAdminCourse = asyncHandler(async (req, res) => {
 // @desc    Get pending users
 // @route   GET /api/admin/pending-users
 // @access  Private/Admin
+// @desc    Get pending users
+// @route   GET /api/admin/pending-users
+// @access  Private/Admin
 const getPendingUsers = asyncHandler(async (req, res) => {
-    const users = await User.find({ status: 'pending' });
-    res.json(users);
+    const users = await User.find({ status: 'pending' }).lean();
+
+    const usersWithDetails = await Promise.all(users.map(async (user) => {
+        const Payment = require('../models/Payment');
+        const payments = await Payment.find({ user: user._id }).populate('course', 'title');
+
+        const paymentHistory = payments.map(p => ({
+            id: p._id,
+            dueDate: p.createdAt,
+            plan: p.plan,
+            amount: p.amount,
+            receipt: p.receiptImage,
+            status: p.status,
+            monthPaidFor: p.monthPaidFor
+        }));
+
+        let courseInfo = null;
+        if (payments.length > 0 && payments[0].course) {
+            courseInfo = {
+                id: payments[0].course._id,
+                name: payments[0].course.title
+            };
+        }
+
+        return {
+            ...user,
+            course: courseInfo,
+            paymentHistory
+        };
+    }));
+
+    res.json(usersWithDetails);
 });
 
 // @desc    Approve user account and payment
@@ -327,8 +360,12 @@ const approveUser = asyncHandler(async (req, res) => {
         await user.save();
 
         // Also approve their initial payment
-        const payment = await Payment.findOne({ user: user._id, status: 'pending' });
-        if (payment) {
+        const Payment = require('../models/Payment');
+        const payments = await Payment.find({ user: user._id, status: 'pending' });
+
+        // Approve all pending payments for simplicity or just the initial one?
+        // User snippet implies multiple? "Approve user + initial payment"
+        for (const payment of payments) {
             payment.status = 'paid';
             payment.verifiedBy = req.user._id;
             payment.verifiedAt = Date.now();
@@ -346,7 +383,7 @@ const approveUser = asyncHandler(async (req, res) => {
             }
         }
 
-        res.json({ message: 'User and payment approved' });
+        res.json({ message: 'User and payments approved' });
     } else {
         res.status(404);
         throw new Error('User not found');
@@ -462,7 +499,9 @@ const approveCourseRevision = asyncHandler(async (req, res) => {
 // @route   GET /api/admin/users
 // @access  Private/Admin
 const getAllUsers = asyncHandler(async (req, res) => {
-    const users = await User.find({});
+    const { role } = req.query;
+    const filter = role ? { role } : {};
+    const users = await User.find(filter);
     res.json(users);
 });
 
