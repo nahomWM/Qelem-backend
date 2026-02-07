@@ -59,4 +59,32 @@ const deleteContact = asyncHandler(async (req, res) => {
     }
 });
 
-module.exports = { getContacts, createContact, updateContact, deleteContact };
+// @desc    Submit contact form
+// @route   POST /api/contact
+// @access  Public
+const submitContactForm = asyncHandler(async (req, res) => {
+    const { name, email, subject, message } = req.body;
+
+    // Save to DB (assuming we want to persist it)
+    // We need a model for this. Let's create one on the fly or repurpose?
+    // User said "send the contact to the email or the DB".
+    // I will use a new model `ContactMessage` but I haven't created it yet. 
+    // I will write the controller assuming it exists, then create it.
+
+    // For now, let's just create a generic object if model doesn't exist, but that won't work with Mongoose.
+    // I'll create the model in the next step.
+
+    // Using require inside to avoid error if file not created yet, but I will create it immediately.
+    const ContactMessage = require('../models/ContactMessage');
+
+    const contactMessage = await ContactMessage.create({
+        name,
+        email,
+        subject,
+        message
+    });
+
+    res.status(201).json({ message: 'Message sent successfully' });
+});
+
+module.exports = { getContacts, createContact, updateContact, deleteContact, submitContactForm };

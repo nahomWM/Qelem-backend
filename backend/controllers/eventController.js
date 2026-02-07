@@ -12,7 +12,10 @@ const getEvents = asyncHandler(async (req, res) => {
         date: event.date,
         time: event.time,
         locationType: event.locationType,
-        status: event.status
+        status: event.status,
+        category: event.category,
+        image: event.image,
+        description: event.description
     })));
 });
 
