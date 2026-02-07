@@ -7,14 +7,14 @@ return (
     <div
       className="page-title  px-5 lg:px-32  pt-32 pb-25"
       style={{
-         backgroundColor: theme.colors.hero3,
+         backgroundColor: theme.colors.hero1,
         color: theme.colors.contrast,
       }}
     >
       <div className=" items-center justify-center text-center container px-6">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4">{title} </h1>
+        <h1 className="text-4xl md:text-4xl font-bold mb-4">{title} </h1>
         {description && (
-          <p className="max-w-2xl mx-auto text-lg text-gray-200">
+          <p className="max-w-2xl mx-auto text-md opacity-80">
             {description}
           </p>
         )}

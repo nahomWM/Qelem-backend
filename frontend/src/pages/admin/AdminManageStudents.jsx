@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useState, useMemo, useEffect } from "react";
+import { useUser } from "../../context/UserContext";
 import { Users, Clock, CheckCircle, Plus } from "lucide-react";
 
 // Components
@@ -10,9 +10,13 @@ import EditStudentModal from "../../components/dashboard/student/EditStudentModa
 import ConfirmDeleteModal from "../../components/dashboard/student/ConfirmDeleteModal";
 import AddStudentModal from "../../components/dashboard/student/AddStudentModal";
 import { togglePaymentApproval } from "../../utils/payment";
+import Spinner from "../../components/dashboard/skeleton/Spinner";
 
 const AdminManageStudents = () => {
-  const { students, setStudents } = useOutletContext();
+  const { token } = useUser();
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [search, setSearch] = useState("");
   const [courseFilter, setCourseFilter] = useState("all");
@@ -24,109 +28,145 @@ const AdminManageStudents = () => {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
 
-  /* ---------------- FILTER LOGIC ---------------- */
+  // Fetch students from backend
+  useEffect(() => {
+    const fetchStudents = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch("https://qelem-backend.onrender.com/api/admin/users?role=student", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || "Failed to fetch students");
+        }
+
+              // FILTER instructor
+      const studentOnly = data.filter(
+        (user) => user.role === "student"
+      );
+
+        // Map backend to frontend format
+        const formatted = studentOnly.map((u) => ({
+          id: u._id,
+          fullName: `${u.firstName} ${u.lastName}`,
+          email: u.email,
+          phoneNumber: u.phoneNumber,
+          educationLevel: u.educationLevel,
+          registrationStatus: u.status, // pending / registered
+          course: u.course || { name: "N/A", id: "" },
+          payments: u.payments || [],
+        }));
+
+        setStudents(formatted);
+      } catch (err) {
+        console.error("❌ Fetch students error:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStudents();
+  }, [token]);
+
+  // Filtered students
   const filteredStudents = useMemo(() => {
+    if (!students) return [];
     return students.filter((s) => {
-      const tabMatch = activeTab === "pending" 
-        ? s.registrationStatus === "pending" 
-        : s.registrationStatus === "registered";
-      const searchMatch = s.fullName.toLowerCase().includes(search.toLowerCase()) ||
-                          s.email.toLowerCase().includes(search.toLowerCase());
+      const tabMatch =
+        activeTab === "pending"
+          ? s.registrationStatus === "pending"
+          : s.registrationStatus === "registered";
+      const searchMatch =
+        s.fullName.toLowerCase().includes(search.toLowerCase()) ||
+        s.email.toLowerCase().includes(search.toLowerCase());
       const courseMatch = courseFilter === "all" || s.course.name === courseFilter;
       return tabMatch && searchMatch && courseMatch;
     });
   }, [students, search, courseFilter, activeTab]);
 
-  /* ---------------- STATS CALCULATION ---------------- */
+  // Stats safely
   const stats = {
-    pending: students.filter(s => s.registrationStatus === "pending").length,
-    registered: students.filter(s => s.registrationStatus === "registered").length,
+    pending: students?.filter((s) => s.registrationStatus === "pending").length || 0,
+    registered: students?.filter((s) => s.registrationStatus === "registered").length || 0,
   };
 
   const handleTogglePaymentApproval = (studentId, paymentId, approve) => {
     setStudents(togglePaymentApproval(students, studentId, paymentId, approve));
   };
 
+  // if (loading) return <div className="p-6">Loading students...</div>;
+  if (error) return <div className="p-6 text-red-600">Error: {error}</div>;
+
   return (
-    <div className="   max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-500">
-      
-      {/* 1. Page Title & Primary Action */}
+    <div className="max-w-[1600px] mx-auto space-y-8">
+      {/* Page header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">Student Directory</h1>
-          <p className="text-gray-500 mt-1">Manage enrollments, verify payments, and update records.</p>
+          <h1 className="text-3xl font-bold">Student Directory</h1>
+          <p className="text-gray-500 mt-1">
+            Manage enrollments, verify payments, and update records.
+          </p>
         </div>
         <button
           onClick={() => setAddOpen(true)}
-          className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-semibold transition-all shadow-lg shadow-blue-500/25 active:scale-95"
+          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-semibold"
         >
-          <Plus size={20} />
-          Add New Student
+          <Plus size={20} /> Add New Student
         </button>
       </div>
-   {/* Custom Tabs */}
-          <div className="flex p-1 bg-gray-100 dark:bg-gray-800 rounded-xl w-fit">
-            <button
-              onClick={() => setActiveTab("pending")}
-              className={`flex items-center gap-2 px-6 py-2 rounded-lg text-sm font-bold transition-all ${
-                activeTab === "pending" 
-                ? "bg-white dark:bg-gray-700 text-blue-600 shadow-sm" 
-                : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <Clock size={16} />
-              Pending Regstration
-              <span className={`ml-1 px-1.5 py-0.5 rounded-md text-[10px] ${activeTab === 'pending' ? 'bg-blue-100 text-blue-600' : 'bg-gray-200 text-gray-500'}`}>
-                {stats.pending}
-              </span>
-            </button>
-            <button
-              onClick={() => setActiveTab("registered")}
-              className={`flex items-center gap-2 px-6 py-2 rounded-lg text-sm font-bold transition-all ${
-                activeTab === "registered" 
-                ? "bg-white dark:bg-gray-700 text-blue-600 shadow-sm" 
-                : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              <CheckCircle size={16} />
-              Registered
-              <span className={`ml-1 px-1.5 py-0.5 rounded-md text-[10px] ${activeTab === 'registered' ? 'bg-blue-100 text-blue-600' : 'bg-gray-200 text-gray-500'}`}>
-                {stats.registered}
-              </span>
-            </button>
-          </div>
-     
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Integrated Filters Component */}
-          <StudentFilters
-            search={search}
-            setSearch={setSearch}
-            courseFilter={courseFilter}
-            setCourseFilter={setCourseFilter}
-          />
+
+      {/* Tabs */}
+      <div className="flex p-1 bg-gray-100 rounded-xl w-fit">
+        <button
+          onClick={() => setActiveTab("pending")}
+          className={`flex items-center gap-2 px-6 py-2 rounded-lg font-bold ${
+            activeTab === "pending" ? "bg-white text-blue-600" : "text-gray-500"
+          }`}
+        >
+          <Clock size={16} /> Pending Registration
+          <span className="ml-1 px-1.5 py-0.5 rounded-md text-[10px] bg-blue-100 text-blue-600">
+            {stats.pending}
+          </span>
+        </button>
+        <button
+          onClick={() => setActiveTab("registered")}
+          className={`flex items-center gap-2 px-6 py-2 rounded-lg font-bold ${
+            activeTab === "registered" ? "bg-white text-blue-600" : "text-gray-500"
+          }`}
+        >
+          <CheckCircle size={16} /> Registered
+          <span className="ml-1 px-1.5 py-0.5 rounded-md text-[10px] bg-blue-100 text-blue-600">
+            {stats.registered}
+          </span>
+        </button>
       </div>
 
-      {/* 3. Main Data Table */}
-      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm overflow-hidden">
+      {/* Filters */}
+      <StudentFilters
+        search={search}
+        setSearch={setSearch}
+        courseFilter={courseFilter}
+        setCourseFilter={setCourseFilter}
+      />
+
+     {loading ? (
+        <div className="py-16 flex justify-center items-center">
+          <Spinner size={12} /> {/* size in Tailwind units (w-12 h-12) */}
+        </div>
+      ) : (
         <StudentTable
           students={filteredStudents}
           onViewDetails={(s) => { setSelectedStudent(s); setDetailsOpen(true); }}
           onEdit={(s) => { setSelectedStudent(s); setEditOpen(true); }}
           onDelete={(s) => { setSelectedStudent(s); setDeleteOpen(true); }}
         />
-        
-        {filteredStudents.length === 0 && (
-          <div className="py-20 flex flex-col items-center justify-center text-center">
-            <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-full mb-4">
-              <Users className="h-10 w-10 text-gray-300" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white">No students found</h3>
-            <p className="text-gray-500 mt-1 max-w-xs">We couldn't find any students matching your current filters.</p>
-          </div>
-        )}
-      </div>
+    )}
 
-      {/* 4. Modals Layer */}
+      {/* Modals */}
       <StudentDetailsModal
         isOpen={detailsOpen}
         onClose={() => setDetailsOpen(false)}

@@ -1,79 +1,109 @@
-// FAQSection.jsx
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTheme } from "../../context/ThemeContext";
 import { ChevronDown } from "lucide-react";
-
-
-const faqData = [
-  {
-    category: "Crypnero Platform",
-    questions: [
-      {
-        question: "What is Cloud Mining?",
-        answer: "Cloud mining is the process of mining cryptocurrency without managing hardware yourself without managing hardware yourself without managing hardware yourself.",
-      },
-      {
-        question: "How do I get started with CRYPNERO?",
-        answer: "To start, create an account, select a mining plan, and begin mining instantly.",
-      },
-      {
-        question: "Can I start mining without investments?",
-        answer: "No, an initial investment is required to start mining with CRYPNERO.",
-      },
-    ],
-  },
-  {
-    category: "Funds Deposit & Withdrawal",
-    questions: [
-      {
-        question: "How do I deposit funds?",
-        answer: "You can deposit funds using your preferred payment method on the platform.",
-      },
-      {
-        question: "How do I withdraw funds?",
-        answer: "Withdrawals can be made to your registered bank or crypto wallet.",
-      },
-    ],
-  },
-  {
-    category: "Referral System & Bonuses",
-    questions: [
-      {
-        question: "How does the referral system work?",
-        answer: "Invite friends using your referral link and earn bonuses from their mining activity.",
-      },
-      {
-        question: "What bonuses are available?",
-        answer: "Bonuses vary depending on the mining plan and referral activity.",
-      },
-    ],
-  },
-];
+import SkeletonFAQCard from "./skeleton/SkeletonFAQCard";
 
 export default function FAQSection() {
-  const [activeCategory, setActiveCategory] = useState(faqData[0].category);
+  const { theme } = useTheme();
+
+  const [faqs, setFaqs] = useState([]);
+  const [activeCategory, setActiveCategory] = useState(null);
   const [openQuestion, setOpenQuestion] = useState(null);
-   const { theme } = useTheme();
+  const [loading, setLoading] = useState(true);
+
+  // Fetch FAQs from backend
+  useEffect(() => {
+    const fetchFAQs = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch("https://qelem-backend.onrender.com/api/faqs");
+        const data = await res.json();
+
+        if (!res.ok) throw new Error("Failed to fetch FAQs");
+
+        // Group FAQs by category
+        const grouped = data.reduce((acc, faq) => {
+          if (!acc[faq.category]) acc[faq.category] = [];
+          acc[faq.category].push(faq);
+          return acc;
+        }, {});
+
+        const formatted = Object.keys(grouped).map((cat) => ({
+          category: cat,
+          questions: grouped[cat].map((q) => ({
+            question: q.question,
+            answer: q.answer,
+          })),
+        }));
+
+        setFaqs(formatted);
+        setActiveCategory(formatted[0]?.category || null);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFAQs();
+  }, []);
 
   const handleCategoryClick = (category) => {
     setActiveCategory(category);
-    setOpenQuestion(null); // reset open question when switching category
+    setOpenQuestion(null);
   };
 
   const handleQuestionClick = (index) => {
     setOpenQuestion(openQuestion === index ? null : index);
   };
 
-  const currentFaq = faqData.find((f) => f.category === activeCategory);
+  const currentFaq = faqs.find((f) => f.category === activeCategory);
+
+  // if (loading) return <p className="text-center py-16">Loading FAQs...</p>;
+
+  if (loading) {
+  return (
+    <section
+      className="py-16 px-4 md:px-12"
+      style={{ backgroundColor: theme.colors.background }}
+    >
+      <div className="max-w-7xl mx-auto">
+        {/* Heading Skeleton */}
+        <div className="text-center mb-12">
+          <div
+            className="h-6 w-1/4 mx-auto rounded mb-3"
+            style={{ backgroundColor: theme.colors.hero3 + "35" }}
+          />
+          <div
+            className="h-8 w-1/2 mx-auto rounded mb-2"
+            style={{ backgroundColor: theme.colors.hero3 + "25" }}
+          />
+          <div
+            className="h-4 w-1/3 mx-auto rounded"
+            style={{ backgroundColor: theme.colors.hero3 + "20" }}
+          />
+        </div>
+
+        {/* Skeleton FAQ */}
+        <SkeletonFAQCard />
+      </div>
+    </section>
+  );
+}
+
+
+  if (!faqs.length) return <p className="text-center py-16">No FAQs available.</p>;
 
   return (
-    <section className=" py-16 px-4 md:px-12"
-     style={{ backgroundColor: theme.colors.background }}
+    <section
+      className="py-16 px-4 mb-20 md:px-12"
+      style={{ backgroundColor: theme.colors.background }}
     >
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
-          <p className="font-semibold mb-2"
-           style={{ color: theme.colors.primary }} >FAQ</p>
+          <p className="font-semibold mb-2" style={{ color: theme.colors.primary }}>
+            FAQ
+          </p>
           <h2 className="text-3xl md:text-4xl font-bold mb-2">Frequently Asked Questions</h2>
           <p className="text-gray-400">
             If you could not find an answer to your questions, please contact our customer support
@@ -83,36 +113,45 @@ export default function FAQSection() {
         <div className="flex flex-col md:flex-row gap-8">
           {/* Categories */}
           <div className="md:w-1/4 flex flex-col gap-4">
-            {faqData.map((cat) => (
-              <button
-                key={cat.category}
-                onClick={() => handleCategoryClick(cat.category)}
-                className={`text-left px-4 py-2 rounded-md transition-colors ${
-                  cat.category === activeCategory
-                    ? "bg-[#5963F3] text-white"
-                    : "bg-white text-black   hover:bg-gray-100"
-                }`}
-              >
-                {cat.category}
-              </button>
-            ))}
-          </div>
+  {faqs.map((cat) => {
+    const isActive = cat.category === activeCategory;
+
+    return (
+      <button
+        key={cat.category}
+        onClick={() => handleCategoryClick(cat.category)}
+        className={`text-left px-4 py-2 rounded-md transition-all duration-300 ${
+          isActive
+            ? "text-white shadow-md"
+            : "bg-white text-black hover:bg-gray-100"
+        }`}
+        style={
+          isActive
+            ? { backgroundColor: theme.colors.primary }
+            : {}
+        }
+      >
+        {cat.category}
+      </button>
+    );
+  })}
+</div>
+
 
           {/* Questions */}
           <div className="md:w-3/4 flex flex-col gap-4">
-            {currentFaq.questions.map((q, idx) => (
+            {currentFaq?.questions.map((q, idx) => (
               <div
                 key={idx}
-                className=" rounded-md overflow-hidden"
+                className="rounded-md overflow-hidden"
                 style={{ backgroundColor: theme.colors.hero2 }}
-             
-             >
+              >
                 <button
                   onClick={() => handleQuestionClick(idx)}
                   className="w-full text-left px-4 py-3 flex justify-between items-center focus:outline-none"
                 >
                   <span className="text-black">{q.question}</span>
-                 <span
+                  <span
                     style={{
                       color: theme.colors.primary,
                       display: "inline-flex",
@@ -122,7 +161,6 @@ export default function FAQSection() {
                   >
                     <ChevronDown size={20} />
                   </span>
-
                 </button>
                 <div
                   className={`px-4 py-1 text-gray-400 transition-all duration-300 ${

@@ -30,28 +30,15 @@ const Comunity = () => {
       >
         {/* Left Content */}
         <div className=" flex-1 z-10 text-white space-y-6">
-          <h1 className="text-3xl md:text-4xl lg:text-4xl font-bold leading-tight">
+          <h1 className="text-2xl md:text-3xl lg:text-3xl font-bold leading-tight">
             Join our tech community now
           </h1>
 
-          <p className="text-base md:text-lg text-gray-200 max-w-prose">
+          <p className="text-base md:text-md text-gray-200 max-w-prose">
             Connect with developers, participate in hackathons, learn new skills,
             and grow your tech network. Don’t miss out!
           </p>
 
-          {/* Social Icons
-          <div className="flex items-center gap-4 pt-2">
-            {[Send, Linkedin, Youtube, Twitter, Instagram].map(
-              (Icon, index) => (
-                <div
-                  key={index}
-                  className="cursor-pointer hover:text-gray-300 transition"
-                >
-                  <Icon size={26} />
-                </div>
-              )
-            )}
-          </div> */}
 
          <button
             type="button"

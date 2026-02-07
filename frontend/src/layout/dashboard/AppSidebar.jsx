@@ -43,11 +43,11 @@ const roleNavItems = {
   ],
   admin: [
     { icon: <Grid />, name: "Dashboard", path: "/dashboard/admin" },
-    // { icon: <User />, name: "Manage Users", path: "/dashboard/admin/manage-users" },
     { icon: <User />, name: "Manage Users",  subItems: [{ name: "Student", path: "/dashboard/admin/manage-students", pro: false },{name: "Instructor", path: "/dashboard/admin/manage-instructors", pro: false}] },
 
     { icon: <Table />, name: "Manage Courses", path: "/dashboard/admin/manage-courses" },
     { icon: <Wallet />, name: "Transaction", path: "/dashboard/admin/transaction" },
+    { icon: <User />, name: "Manage Contents",  subItems: [{ name: "Testimonials", path: "/dashboard/admin/manage-testimonials", pro: false },{name: "Events", path: "/dashboard/admin/manage-events", pro: false},{name: "FAQ", path: "/dashboard/admin/manage-faq", pro: false},{name: "Contacts", path: "/dashboard/admin/manage-contact", pro: false}] },
     { icon: <PieChart />, name: "Reports", path: "/dashboard/admin/reports" },
     { icon: <User />, name: "Profile", path: "/dashboard/admin/profile" },
 

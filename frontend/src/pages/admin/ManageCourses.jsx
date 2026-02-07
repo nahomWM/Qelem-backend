@@ -1,47 +1,76 @@
-import React, { useState } from "react";
-import { course as courseData } from "../../assets/data/course.js"; // update to correct path
-import { Pencil, Trash2, PlusCircle} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Pencil, Trash2, PlusCircle } from "lucide-react";
 import { Link } from "react-router-dom";
+import Spinner from "../../components/dashboard/skeleton/Spinner";
 
 const ManageCourses = () => {
-  const [courses, setCourses] = useState(courseData);
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const [isAdding, setIsAdding] = useState(false);
-  const [formData, setFormData] = useState({
-    title: "",
-    type: "",
-    duration: "",
-    description: "",
-    certification: "",
-    image: "",
-  });
+  const token = localStorage.getItem("token");
 
-  const handleDelete = (id) => {
-    setCourses(courses.filter((c) => c.id !== id));
-  };
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        setLoading(true);
 
-  const handleAddCourse = () => {
-    const newCourse = {
-      id: Date.now(),
-      ...formData,
-      image: formData.image || "https://via.placeholder.com/150",
+        const res = await fetch(
+          "https://qelem-backend.onrender.com/api/admin/courses",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || "Failed to fetch courses");
+        }
+
+        setCourses(data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
     };
 
-    setCourses([...courses, newCourse]);
-    setFormData({
-      title: "",
-      duration: "",
-      description: "",
-      type: "",
-      certification: "",
-      image: "",
-    });
-    setIsAdding(false);
-  };
+    fetchCourses();
+  }, [token]);
+
+
+const handleDelete = async (id) => {
+  if (!window.confirm("Delete this course?")) return;
+
+  try {
+    const res = await fetch(
+      `https://qelem-backend.onrender.com/api/admin/courses/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!res.ok) {
+      throw new Error("Failed to delete course");
+    }
+
+    setCourses((prev) => prev.filter((c) => c._id !== id));
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+  
+
 
   return (
     <div className="p-6">
-      {/* Header */}
+    
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold text-gray-800">Manage Courses</h1>
 
@@ -57,95 +86,23 @@ const ManageCourses = () => {
         </Link> 
       </div>
 
-      {/* Add Course Form */}
-      {isAdding && (
-        <div className="bg-white p-6 rounded-xl shadow mb-8 border">
-          <h2 className="text-xl font-bold mb-4">Add New Course</h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <input
-              type="text"
-              placeholder="Course Title"
-              className="border p-3 rounded-lg"
-              value={formData.title}
-              onChange={(e) =>
-                setFormData({ ...formData, title: e.target.value })
-              }
-            />
-            <input
-              type="text"
-              placeholder="Course Type"
-              className="border p-3 rounded-lg"
-              value={formData.type}
-              onChange={(e) =>
-                setFormData({ ...formData, type: e.target.value })
-              }
-            />
-            <input
-              type="text"
-              placeholder="Duration (e.g. 3 months | Free)"
-              className="border p-3 rounded-lg"
-              value={formData.duration}
-              onChange={(e) =>
-                setFormData({ ...formData, duration: e.target.value })
-              }
-            />
-            <input
-              type="text"
-              placeholder="Certification"
-              className="border p-3 rounded-lg"
-              value={formData.certification}
-              onChange={(e) =>
-                setFormData({ ...formData, certification: e.target.value })
-              }
-            />
-            <input
-              type="text"
-              placeholder="Image URL"
-              className="border p-3 rounded-lg col-span-2"
-              value={formData.image}
-              onChange={(e) =>
-                setFormData({ ...formData, image: e.target.value })
-              }
-            />
-            <textarea
-              placeholder="Description"
-              className="border p-3 rounded-lg col-span-2"
-              rows="3"
-              value={formData.description}
-              onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
-              }
-            ></textarea>
-          </div>
-
-          <div className="flex gap-4 mt-4">
-            <button
-              onClick={handleAddCourse}
-              className="bg-green-600 text-white px-5 py-2 rounded-xl"
-            >
-              Add Course
-            </button>
-            <button
-              onClick={() => setIsAdding(false)}
-              className="bg-gray-300 px-5 py-2 rounded-xl"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Course Cards */}
+      {loading ? (
+        <div className="py-16 flex justify-center items-center">
+          <Spinner size={12} /> {/* size in Tailwind units (w-12 h-12) */}
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {courses.map((item) => (
           <div
-            key={item.id}
+            key={item._id}
             className="bg-white shadow rounded-xl p-4 border hover:shadow-lg transition"
           >
             {/* Image */}
             <img
-              src={item.image}
+              src={item.image || "https://via.placeholder.com/300"}
               alt={item.title}
               className="h-40 w-full object-cover rounded-lg"
             />
@@ -153,25 +110,55 @@ const ManageCourses = () => {
             {/* Content */}
             <div className="mt-4">
               <h2 className="text-xl font-bold">{item.title}</h2>
-              <p className="text-sm text-gray-500">{item.type}</p>
-              <p className="text-sm text-gray-700 mt-2">{item.description}</p>
+
+              <p className="text-sm text-gray-500">
+                {item.courseType} • {item.level}
+              </p>
+
+              <p className="text-sm text-gray-700 mt-2">
+                {item.description}
+              </p>
 
               <div className="flex justify-between mt-4 text-sm">
-                <span className="font-semibold">{item.duration}</span>
+                <span className="font-semibold">
+                  {item.durationMonths} months
+                </span>
+
                 <span className="text-green-700 font-medium">
                   {item.certification}
                 </span>
               </div>
+
+              <p className="text-xs text-gray-500 mt-2">
+                Instructor: {item.instructor?.firstName}{" "}
+                {item.instructor?.lastName}
+              </p>
+
+              <p className="text-xs mt-1">
+                Status:{" "}
+                <span
+                  className={`font-semibold ${
+                    item.status === "approved"
+                      ? "text-green-600"
+                      : "text-yellow-600"
+                  }`}
+                >
+                  {item.status}
+                </span>
+              </p>
             </div>
 
             {/* Buttons */}
             <div className="flex justify-between mt-5">
-              <button className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">
+              <Link
+                to={`/dashboard/admin/edit-course/${item._id}`}
+                className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700"
+              >
                 <Pencil className="w-4 h-4" /> Edit
-              </button>
+              </Link>
 
               <button
-                onClick={() => handleDelete(item.id)}
+                onClick={() => handleDelete(item._id)}
                 className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-700"
               >
                 <Trash2 className="w-4 h-4" /> Delete
@@ -180,6 +167,7 @@ const ManageCourses = () => {
           </div>
         ))}
       </div>
+     )}
     </div>
   );
 };

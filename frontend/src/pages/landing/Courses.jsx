@@ -8,7 +8,7 @@ const Courses = () => {
   return (
     <div>
       
-      <Page_Title description={"about"} title={"Courses"} />
+      <Page_Title description={"Browse our tech courses created with a project-based approach. Gain practical skills, build real projects, and move closer to your professional goals."} title={"Courses"} />
       <Course_section  />
       
     </div>

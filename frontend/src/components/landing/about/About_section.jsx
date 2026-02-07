@@ -27,7 +27,7 @@ const About_section = () => {
   const titleStyle = {
     color: theme.colors.surface,
     fontWeight: "700",
-    fontSize: "1.25rem",
+    fontSize: "1.2rem",
     marginBottom: "0.75rem",
   };
 
@@ -72,7 +72,7 @@ const About_section = () => {
             <div style={cardStyle} className="border border-gray-300">
                 
               <div style={iconStyle}><Rocket  size={40} /></div>
-              <h3 style={titleStyle}>Our Mission</h3>
+              <h5 style={titleStyle}>Our Mission</h5>
               <p>
                 Duis aute irure dolor in reprehenderit in voluptate velit esse
                 cillum dolore eu fugiat nulla pariatur excepteur sint occaecat.

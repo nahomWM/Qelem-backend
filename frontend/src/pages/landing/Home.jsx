@@ -16,7 +16,7 @@ const Home = () => {
     <div>
       <Hero />
       
-      <About_section />
+      {/* <About_section /> */}
       <SectionTitle tag="Our Courses" title="Explore our Best Courses" description="  Explore industry-ready programs designed to build real-world skills and shape your future with confidence."/>
       <Course_section />
       <HowItWorks />

@@ -94,7 +94,7 @@ const AppHeader = ({user ,handleLogout}) => {
             </svg>
           </button>
 
-          <div className="hidden lg:block">
+          {/* <div className="hidden lg:block">
             <form>
               <div className="relative">
                 <input
@@ -105,7 +105,7 @@ const AppHeader = ({user ,handleLogout}) => {
                 />
               </div>
             </form>
-          </div>
+          </div> */}
         </div>
 
         <div

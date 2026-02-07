@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import PhoneInput from "react-phone-input-2";
+
 import { useNavigate, useParams } from "react-router-dom"; // <-- useParams added
 import Page_Title from "../../components/landing/Page_Title";
 import PaymentUI from "../../components/landing/payment/PaymentUI";
@@ -35,8 +37,10 @@ const Registration = () => {
     last_name: "",
     email: "",
     phone_number: "",
-    telegram: "",
+    sex: "",
     education_level: "",
+    country : "",
+    City: ""
   });
 
   const [accountData, setAccountData] = useState({
@@ -225,6 +229,7 @@ const Registration = () => {
                   />
                 </div>
                 <div>
+                  <label htmlFor="email">Email</label>
                   <input
                     name="email"
                     value={personalData.email}
@@ -235,22 +240,36 @@ const Registration = () => {
                   />
                 </div>
                 <div>
-                  <input
-                    name="phone_number"
+                  <PhoneInput
+                    country={"et"}
+                    enableSearch={true}
+                    placeholder="88"
                     value={personalData.phone_number}
-                    onChange={handlePersonalChange}
-                    placeholder="Phone Number"
-                    className={inputClass("phone_number")}
+                    onChange={(phone, countryData) => {
+                      setPersonalData(prev => ({
+                        ...prev,
+                        phone_number: phone,
+                        country: countryData.name   // e.g. "United States"
+                      }));
+                    }}
+                    inputClass={inputClass("phone_number")}
+                    containerClass="w-full"
+                    inputStyle={{
+                      width: "100%"
+                    }}
                   />
                 </div>
                 <div>
-                  <input
-                    name="telegram"
-                    value={personalData.telegram}
+                 <select
+                    name="sex"
+                    value={personalData.sex}
                     onChange={handlePersonalChange}
-                    placeholder="Telegram Username"
-                    className={inputClass("telegram")}
-                  />
+                    className={selectClass("sex")}
+                  >
+                    <option value="">Select Gender</option>
+                    <option value="Highschool">Male</option>
+                    <option value="University">Female</option>
+                  </select>
                 </div>
                 <div>
                   <select
@@ -266,6 +285,27 @@ const Registration = () => {
                     <option value="Other">Other</option>
                   </select>
                 </div>
+
+                <div>
+                  <input
+                    name="country"
+                    value={personalData.country}
+                    placeholder="Country"
+                    readOnly
+                    className={inputClass("country")}
+                  />
+                </div>
+
+
+                <div>
+                  <input
+                    name="city"
+                    value={personalData.city}
+                    onChange={handlePersonalChange}
+                    placeholder="city"
+                    className={inputClass("city")}
+                  />
+                </div>
               </div>
 
               {/* ACCOUNT INFO */}
@@ -279,14 +319,25 @@ const Registration = () => {
                     placeholder="Username"
                     className={inputClass("username")}
                   />
-                  <input
-                    name="password"
-                    value={accountData.password}
-                    onChange={handleAccountChange}
-                    placeholder="Password"
-                    type="password"
-                    className={inputClass("password")}
-                  />
+                  <div>
+                 <input
+                  name="password"
+                  value={accountData.password}
+                  onChange={handleAccountChange}
+                  placeholder="Password"
+                  type="password"
+                  minLength={6}
+                  required
+                  className={inputClass("password")}
+                />
+                 {accountData.password.length > 0 && accountData.password.length < 6 && (
+                  <p className="text-sm text-red-500 mt-1">
+                    Password must be at least 6 characters
+                  </p>
+                )}
+                </div>
+
+
                   <input
                     name="confirm_password"
                     value={accountData.confirm_password}

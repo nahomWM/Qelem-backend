@@ -1,9 +1,9 @@
 import React from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import RoleRoute from "./RoleRoute";
-import DashboardLayout from "../layout/DashboardLayout";
+import AppLayout from "../layout/dashboard/AppLayout";
 
-// Pages imports
+// Landing Pages
 import LandingPage from "../pages/landing/LandingPage";
 import Home from "../pages/landing/Home";
 import About from "../pages/landing/About";
@@ -31,30 +31,24 @@ import InstructorDashboard from "../pages/instructor/InstructorDashboard";
 import ManageStudents from "../pages/instructor/ManageStudents";
 import UploadCourses from "../pages/instructor/UploadCourses";
 import MyCourses from "../pages/instructor/MyCourses";
+import AssignmentReview from "../pages/instructor/AssignmentReview";
 
 // Admin Pages
 import AdminDashboard from "../pages/admin/AdminDashboard";
-import ManageCourses from "../pages/admin/ManageCourses";
-import ManageUsers from "../pages/admin/ManageUsers";
-import ManageTestimonials from "../pages/admin/ManageTestimonials";
-import { useUser } from "../context/UserContext";
-import CourseContent from "../pages/student/CourseContent";
-import AdminProfile from "../pages/admin/AdminProfile";
-import ManageEvents from "../pages/admin/ManageEvents";
-import Transactions from "../pages/admin/Transactions";
-import Students from "../pages/instructor/Students";
-import AssignmentReview from "../pages/instructor/AssignmentReview";
-import AddCourse from "../pages/admin/AddCourse";
-import AppLayout from "../layout/dashboard/AppLayout";
-import UserProfiles from "../pages/dashboardCommon/UserProfiles";
-import Notification from "../pages/admin/Notification";
-import Transaction from "../pages/admin/Transactions";
-import ManageInstructors from "../pages/admin/ManageInstructors";
 import AdminManageStudents from "../pages/admin/AdminManageStudents";
+import Transactions from "../pages/admin/Transactions";
+import ManageCourses from "../pages/admin/ManageCourses";
+import ManageInstructors from "../pages/admin/ManageInstructors";
+import ManageEvents from "../pages/admin/ManageEvents";
+import ManageTestimonials from "../pages/admin/ManageTestimonials";
+import AddCourse from "../pages/admin/AddCourse";
+import Notification from "../pages/admin/Notification";
 import AdminDataLayout from "../layout/dashboard/AdminDataLayout";
+import ManageFAQ from "../pages/admin/ManageFAQ";
+import ManageContacts from "../pages/admin/ManageContacts";
+import EventDetail from "../pages/landing/EventDetail";
 
 const AppRouter = () => {
-   const { user, logoutUser } = useUser();
   const routes = [
     // Public Routes
     {
@@ -67,6 +61,7 @@ const AppRouter = () => {
         { path: "coursedetail/:id", element: <CourseDetail /> },
         { path: "contact", element: <Contact /> },
         { path: "event", element: <Event /> },
+        { path: "event-detail/:id", element: <EventDetail /> },
         { path: "register/:id", element: <Registration /> },
         { path: "registersuccess", element: <RegisterSuccess /> },
       ],
@@ -74,63 +69,54 @@ const AppRouter = () => {
     { path: "/login", element: <Login /> },
 
     // Protected Dashboard Routes
-{
-  path: "/dashboard/*",
-  element: (
-    <RoleRoute allowedRoles={["student", "instructor", "admin"]}>
-      {/* <DashboardLayout /> Always render navbar + sidebar */}
-      <AppLayout />
-    </RoleRoute>
-  ),
-  children: [
-    { index: true, element: <Navigate to="/dashboard/student" replace /> }, // default
+    {
+      path: "/dashboard/*",
+      element: (
+        <RoleRoute allowedRoles={["student", "instructor", "admin"]}>
+          <AppLayout /> {/* Navbar + Sidebar always rendered */}
+        </RoleRoute>
+      ),
+      children: [
+        { index: true, element: <Navigate to="student" replace /> }, // default
 
-    // Student routes
-    { path: "student", element: <StudentDashboard /> },
-    { path: "student/enrolled-courses", element: <EnrolledCourses /> },
-    // { path: "student/course/:id", element: <CourseContent /> },
-    { path: "student/course/:id", element: <Course /> },
-    { path: "student/project", element: <Project /> },
-    { path: "student/progress", element: <Progress /> },
-    { path: "student/certification", element: <Certification /> },
-    { path: "student/profile", element: <Profile /> },
-    { path: "student/payment", element: <Payment /> },
+        // Student Routes
+        { path: "student", element: <StudentDashboard /> },
+        { path: "student/enrolled-courses", element: <EnrolledCourses /> },
+        { path: "student/course/:id", element: <Course /> },
+        { path: "student/project", element: <Project /> },
+        { path: "student/progress", element: <Progress /> },
+        { path: "student/certification", element: <Certification /> },
+        { path: "student/profile", element: <Profile /> },
+        { path: "student/payment", element: <Payment /> },
 
-    // Instructor routes
-    { path: "instructor", element: <InstructorDashboard /> },
-    { path: "instructor/profile", element: <Profile /> },
-    { path: "instructor/manage-students", element: <ManageStudents /> },
-    { path: "instructor/upload-courses", element: <UploadCourses /> },
-    { path: "instructor/students", element: <ManageStudents /> },
-    { path: "instructor/my-courses", element: <MyCourses /> },
-    { path: "instructor/assignments", element: <AssignmentReview /> },
+        // Instructor Routes
+        { path: "instructor", element: <InstructorDashboard /> },
+        { path: "instructor/profile", element: <Profile /> },
+        { path: "instructor/manage-students", element: <ManageStudents /> },
+        { path: "instructor/upload-courses", element: <UploadCourses /> },
+        { path: "instructor/my-courses", element: <MyCourses /> },
+        { path: "instructor/assignments", element: <AssignmentReview /> },
 
-
-
-  {
-    path: "admin",
-    element: <AdminDataLayout />,   // 👈 shared state lives here
-    children: [
-      { index: true, element: <AdminDashboard /> },
-      { path: "manage-students", element: <AdminManageStudents /> },
-      { path: "transaction", element: <Transactions /> }, // or AdminPayments
-      { path: "manage-courses", element: <ManageCourses /> },
-      { path: "manage-instructors", element: <ManageInstructors /> },
-      { path: "manage-events", element: <ManageEvents /> },
-      { path: "manage-testimonials", element: <ManageTestimonials /> },
-      { path: "addcourse", element: <AddCourse /> },
-      { path: "notification", element: <Notification /> },
-    ],
-  }
-
-
-    
-
-
-  ],
-},
-
-
+        // Admin Routes (persistent layout)
+        {
+          path: "admin",
+          element: <AdminDataLayout />, // 👈 mounts once for all admin pages
+          children: [
+            { index: true, element: <AdminDashboard /> },
+            { path: "manage-students", element: <AdminManageStudents /> },
+            { path: "transaction", element: <Transactions /> },
+            { path: "manage-courses", element: <ManageCourses /> },
+            { path: "manage-instructors", element: <ManageInstructors /> },
+            { path: "manage-events", element: <ManageEvents /> },
+            { path: "manage-faq", element: <ManageFAQ /> },
+            { path: "manage-contact", element: <ManageContacts /> },
+            { path: "manage-testimonials", element: <ManageTestimonials /> },
+            { path: "addcourse", element: <AddCourse /> },
+            { path: "notification", element: <Notification /> },
+          ],
+        },
+      ],
+    },
 
     // 404
     { path: "*", element: <NotFound /> },

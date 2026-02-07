@@ -2,6 +2,9 @@ import React, { useState , useEffect} from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useTheme } from "../../../context/ThemeContext.jsx";
+import SkeletonCard from "../skeleton/SkeletonCard.jsx";
+
+
 
 const Course_section = () => { // default empty array
   const { theme } = useTheme();
@@ -32,7 +35,22 @@ const Course_section = () => { // default empty array
     fetchCourses();
   }, []);
 
-  if (loading) return <div className="p-6">Loading courses...</div>;
+  // if (loading) return <div className="p-6">Loading courses...</div>;
+  if (loading) {
+    return (
+      <section className="lg:px-20 pt-7 pb-20">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <SkeletonCard key={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+
   if (error) return <div className="p-6 text-red-600">Error: {error}</div>;
 
   const filteredCourses =
@@ -65,42 +83,51 @@ const Course_section = () => { // default empty array
   return (
     <section
       id="featured-programs"
-      className="lg:px-20 pt-10 pb-20"
-      style={{ backgroundColor: theme.colors.hero2 }}
+      className="lg:px-20 pt-7 pb-20"
+      // style={{ backgroundColor: theme.colors.hero2 }}
     >
       <div className="container mx-auto px-4">
         {/* Filters */}
-        <div className="flex mb-10">
-          <ul className="flex gap-6 font-semibold">
-            {["all", "website"].map((type) => (
-              <li
-                key={type}
-                onClick={() => setCourseType(type)}
-                className="cursor-pointer px-5 py-2 rounded-full transition"
-                style={{
-                  background:
-                    courseType === type
+       <div className="mb-10">
+          <ul className="flex items-center gap-3 font-semibold">
+            {["all", "website"].map((type) => {
+              const isActive = courseType === type;
+
+              return (
+                <li
+                  key={type}
+                  onClick={() => setCourseType(type)}
+                  className="cursor-pointer px-6 py-2.5 rounded-sm transition-all duration-300"
+                  style={{
+                    background: isActive
                       ? theme.colors.primary
-                      : theme.colors.background,
-                  color:
-                    courseType === type
+                      : "transparent",
+                    color: isActive
                       ? theme.colors.contrast
                       : theme.colors.hero3,
-                  boxShadow:
-                    courseType === type
-                      ? "0 10px 25px rgba(0,0,0,0.15)"
-                      : "none",
-                }}
-              >
-                {type === "all" ? "All Programs" : "Web Development"}
-              </li>
-            ))}
+                    boxShadow: isActive
+                      ? "0 8px 20px rgba(0,0,0,0.18)"
+                      : "inset 0 0 0 1px rgba(0,0,0,0.08)",
+                    transform: isActive ? "translateY(-1px)" : "translateY(0)",
+                  }}
+                >
+                  {type === "all" ? "All Programs" : "Web Development"}
+                </li>
+              );
+            })}
           </ul>
+
+          {/* underline accent */}
+          <div
+            className="mt-4 h-[2px] w-full rounded-full"
+            style={{ background: theme.colors.primary + "20" }}
+          />
         </div>
+
 
         {/* Courses Grid */}
         <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-col-4 gap-5"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-col-4 gap-5"
           variants={fadeVariant}
           initial="hidden"
           whileInView="visible"
@@ -117,13 +144,13 @@ const Course_section = () => { // default empty array
             >
               <div className="relative">
                 <img
-                  src={course.image || "/images/default-course.jpg"}
+                  src={course.image || "https://tse3.mm.bing.net/th/id/OIP.cxv0dpRlbNkQL_to0ClCnQHaDe?pid=Api&P=0&h=220"}
                   alt={course.title}
-                  className="w-full p-3 rounded-3xl h-70 object-cover"
+                  className="w-full p-3 rounded-3xl h-45 object-cover"
                 />
               </div>
 
-              <div className="p-6">
+              <div className="p-4">
                 <div
                   className="text-sm mb-2 flex gap-3"
                   style={{ color: theme.colors.nav_text }}
@@ -134,7 +161,7 @@ const Course_section = () => { // default empty array
                 </div>
 
                 <h3
-                  className="text-xl font-bold mb-3 leading-snug"
+                  className="text-lg font-bold mb-3 leading-snug"
                   style={{ color: theme.colors.surface }}
                 >
                   {course.title}
@@ -144,7 +171,7 @@ const Course_section = () => { // default empty array
                   className="text-sm mb-6 leading-relaxed"
                   style={{ color: theme.colors.nav_text }}
                 >
-                  {course.shortDescription}
+                  {course.shortDescription || "You can still enroll, but we recommend reviewing the suggested topics beforehand to ensure you can keep up with the course content."}
                 </p>
 
                 <div className="flex items-center justify-between gap-4">

@@ -26,7 +26,7 @@ const Navbar = () => {
 
   return (
     <header
-      className="fixed top-4 left-0 right-0 z-50 mx-auto w-[90%] rounded-2xl shadow-lg"
+      className=" fixed top-4 left-0 right-0 z-50 mx-auto w-[95%] rounded-2xl shadow-lg opacity-90"
       style={{ backgroundColor: theme.colors.background }}
     >
       <div className="flex items-center justify-between px-5 py-3">
@@ -34,7 +34,7 @@ const Navbar = () => {
         <Link to="/" className="flex items-center gap-2">
           <img src={assets.logo} alt="Logo" className="w-10 h-10" />
           <span
-            className="text-2xl font-semibold"
+            className="text-xl font-semibold"
             style={{ color: theme.colors.heading2 }}
           >
           Qelem Tech
@@ -87,7 +87,7 @@ const Navbar = () => {
       {isMobileOpen && (
         <div
           className="md:hidden rounded-b-2xl shadow-lg px-6 py-5 space-y-4"
-          style={{ backgroundColor: theme.colors.surface }}
+          style={{ backgroundColor: theme.colors.background }}
         >
           {navLinks.map((item) => (
             <Link
