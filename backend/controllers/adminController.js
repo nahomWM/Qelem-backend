@@ -529,6 +529,72 @@ const getCourseApprovals = asyncHandler(async (req, res) => {
     res.json(courses);
 });
 
+// @desc    Get admin notifications
+// @route   GET /api/admin/notifications
+// @access  Private/Admin
+const getNotifications = asyncHandler(async (req, res) => {
+    const notifications = [];
+
+    // 1. Pending Registrations
+    const pendingUsers = await User.find({ status: 'pending' }).sort({ createdAt: -1 });
+    pendingUsers.forEach(user => {
+        notifications.push({
+            id: user._id, // Using _id as id
+            type: "PENDING_REGISTRATION",
+            role: user.role,
+            person_name: `${user.firstName} ${user.lastName}`,
+            title: "New Registration",
+            image: user.profile?.photoUrl || user.photo || "",
+            date: user.createdAt, // Send ISO date, frontend can format
+            linkId: user._id // Useful for frontend navigation
+        });
+    });
+
+    // 2. Pending Payments
+    const Payment = require('../models/Payment');
+    const pendingPayments = await Payment.find({ status: 'pending' })
+        .populate('user', 'firstName lastName photo role')
+        .populate('course', 'title')
+        .sort({ createdAt: -1 });
+
+    pendingPayments.forEach(payment => {
+        if (payment.user) {
+            notifications.push({
+                id: payment._id,
+                type: "PENDING_PAYMENT",
+                role: payment.user.role || 'student',
+                person_name: `${payment.user.firstName} ${payment.user.lastName}`,
+                title: `Payment for ${payment.course ? payment.course.title : 'Course'}`,
+                image: payment.user.photo || "",
+                date: payment.createdAt,
+                linkId: payment._id
+            });
+        }
+    });
+
+    // 3. Course Creation/Update Requests (Pending Courses)
+    const pendingCourses = await Course.find({ status: 'pending' }).populate('instructor', 'firstName lastName photo role').sort({ createdAt: -1 });
+    pendingCourses.forEach(course => {
+        if (course.instructor) {
+            notifications.push({
+                id: course._id,
+                type: "COURSE_CREATION_REQUEST", // Or Update
+                role: "instructor",
+                person_name: `${course.instructor.firstName} ${course.instructor.lastName}`,
+                title: `Course Approval: ${course.title}`,
+                image: course.instructor.photo || "",
+                date: course.createdAt, // or updatedAt
+                linkId: course._id
+            });
+        }
+    });
+
+    // Sort all by date desc
+    notifications.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    res.json(notifications);
+});
+
 module.exports = {
     getDashboardStats,
     getRecentEnrollments,
@@ -554,5 +620,6 @@ module.exports = {
     approveCourseRevision,
     getAllUsers,
     updateUserStatus,
-    getCourseApprovals
+    getCourseApprovals,
+    getNotifications
 };

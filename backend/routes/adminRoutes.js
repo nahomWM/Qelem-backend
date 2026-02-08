@@ -25,7 +25,8 @@ const {
     approveCourseRevision,
     getAllUsers,
     updateUserStatus,
-    getCourseApprovals
+    getCourseApprovals,
+    getNotifications
 } = require('../controllers/adminController');
 const { protect, admin } = require('../middleware/authMiddleware');
 
