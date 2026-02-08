@@ -51,6 +51,11 @@ app.use('/api/contacts', contactRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/students', studentRoutes);
 
+app.get('/api/health', (req, res) => {
+    const expressVersion = require('express/package.json').version;
+    res.json({ status: 'ok', expressVersion });
+});
+
 app.get('/', (req, res) => {
     res.send('API is running...');
 });
