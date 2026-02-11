@@ -9,7 +9,8 @@ const eventSchema = mongoose.Schema(
         locationType: { type: String, required: true }, // online | onsite
         image: { type: String },
         category: { type: String },
-        status: { type: String, enum: ['upcoming', 'past'], default: 'upcoming' }
+        status: { type: String, enum: ['upcoming', 'past'], default: 'upcoming' },
+        deadline: { type: Date }
     },
     { timestamps: true }
 );

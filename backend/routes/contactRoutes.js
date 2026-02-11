@@ -6,8 +6,9 @@ const { getContacts, createContact, updateContact, deleteContact, submitContactF
 const { protect, admin } = require('../middleware/authMiddleware');
 
 router.get('/', getContacts);
-router.post('/message', submitContactForm); // Public endpoint for users to send messages
-router.post('/', protect, admin, createContact); // Admin only: create contact info
+router.post('/', submitContactForm); // Public endpoint for POST /api/contact
+router.post('/message', submitContactForm); // Legacy public endpoint
+router.post('/admin', protect, admin, createContact); // Admin endpoint moved to /admin
 router.put('/:id', protect, admin, updateContact);
 router.delete('/:id', protect, admin, deleteContact);
 

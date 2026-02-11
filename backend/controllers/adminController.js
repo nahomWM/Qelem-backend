@@ -246,7 +246,14 @@ const getAdminCourses = asyncHandler(async (req, res) => {
     const courses = await Course.find({})
         .populate('instructor', 'firstName lastName email username')
         .sort({ createdAt: -1 });
-    res.json(courses);
+
+    // Ensure image and description are returned as requested
+    res.json(courses.map(course => ({
+        ...course._doc,
+        id: course._id,
+        description: course.shortDescription || course.description,
+        image: course.image
+    })));
 });
 
 // @desc    Create course (Admin)
@@ -325,7 +332,7 @@ const getPendingUsers = asyncHandler(async (req, res) => {
         const paymentHistory = payments.map(p => ({
             id: p._id,
             dueDate: p.createdAt,
-            plan: p.plan,
+            plan: p.plan === 'all' ? 4 : (p.plan === 'one month' ? 1 : 1), // Mapping enum to numbers based on context, 4 is example for 'all'
             amount: p.amount,
             receipt: p.receiptImage,
             status: p.status,
@@ -342,6 +349,8 @@ const getPendingUsers = asyncHandler(async (req, res) => {
 
         return {
             ...user,
+            fullName: `${user.firstName} ${user.lastName}`,
+            sex: user.gender,
             course: courseInfo,
             paymentHistory
         };

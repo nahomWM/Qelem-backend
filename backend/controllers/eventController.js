@@ -15,7 +15,8 @@ const getEvents = asyncHandler(async (req, res) => {
         status: event.status,
         category: event.category,
         image: event.image,
-        description: event.description
+        description: event.description,
+        deadline: event.deadline
     })));
 });
 
@@ -23,7 +24,7 @@ const getEvents = asyncHandler(async (req, res) => {
 // @route   POST /api/events
 // @access  Private/Admin
 const createEvent = asyncHandler(async (req, res) => {
-    const { name, description, date, time, locationType, image, category } = req.body;
+    const { name, description, date, time, locationType, image, category, status, deadline } = req.body;
 
     const event = new Event({
         name,
@@ -32,7 +33,9 @@ const createEvent = asyncHandler(async (req, res) => {
         time,
         locationType,
         image,
-        category
+        category,
+        status: status || 'upcoming',
+        deadline
     });
 
     const createdEvent = await event.save();
@@ -58,7 +61,7 @@ const deleteEvent = asyncHandler(async (req, res) => {
 // @route   PUT /api/events/:id
 // @access  Private/Admin
 const updateEvent = asyncHandler(async (req, res) => {
-    const { name, description, date, time, locationType, image, category, status } = req.body;
+    const { name, description, date, time, locationType, image, category, status, deadline } = req.body;
 
     const event = await Event.findById(req.params.id);
 
@@ -71,6 +74,7 @@ const updateEvent = asyncHandler(async (req, res) => {
         event.image = image || event.image;
         event.category = category || event.category;
         event.status = status || event.status;
+        event.deadline = deadline || event.deadline;
 
         const updatedEvent = await event.save();
         res.json(updatedEvent);

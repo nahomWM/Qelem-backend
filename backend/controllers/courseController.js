@@ -36,7 +36,7 @@ const getCourseById = asyncHandler(async (req, res) => {
             id: index + 1,
             term: term.termNumber,
             title: term.title,
-            content: term.topics.map(t => t.title).join(', ') // specific format wasn't fully clear but this seems reasonable or we use description
+            content: term.topics.map(t => t.title).join(', ') // Joined titles as content
         }));
 
         res.json({

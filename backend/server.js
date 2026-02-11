@@ -48,6 +48,7 @@ app.use('/api/events', eventRoutes);
 app.use('/api/testimonials', testimonialRoutes);
 app.use('/api/faqs', faqRoutes);
 app.use('/api/contacts', contactRoutes);
+app.use('/api/contact', contactRoutes); // Added alias for POST /contact
 app.use('/api/student', studentRoutes);
 app.use('/api/students', studentRoutes);
 
