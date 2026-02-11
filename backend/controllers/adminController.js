@@ -329,15 +329,24 @@ const getPendingUsers = asyncHandler(async (req, res) => {
         const Payment = require('../models/Payment');
         const payments = await Payment.find({ user: user._id }).populate('course', 'title');
 
-        const paymentHistory = payments.map(p => ({
-            id: p._id,
-            dueDate: p.createdAt,
-            plan: p.plan === 'all' ? 4 : (p.plan === 'one month' ? 1 : 1), // Mapping enum to numbers based on context, 4 is example for 'all'
-            amount: p.amount,
-            receipt: p.receiptImage,
-            status: p.status,
-            monthPaidFor: p.monthPaidFor
-        }));
+        const paymentHistory = payments.map(p => {
+            let planValue = 1;
+            if (p.plan === 'all') {
+                planValue = p.course?.durationMonths || 4; // Use course duration if available
+            } else if (p.plan === 'one month') {
+                planValue = 1;
+            }
+
+            return {
+                id: p._id,
+                dueDate: p.createdAt,
+                plan: planValue,
+                amount: p.amount,
+                receipt: p.receiptImage,
+                status: p.status,
+                monthPaidFor: p.monthPaidFor
+            };
+        });
 
         let courseInfo = null;
         if (payments.length > 0 && payments[0].course) {
@@ -544,6 +553,18 @@ const getCourseApprovals = asyncHandler(async (req, res) => {
 const getNotifications = asyncHandler(async (req, res) => {
     const notifications = [];
 
+    const formatDate = (date) => {
+        if (!date) return "";
+        return new Date(date).toLocaleString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
+    };
+
     // 1. Pending Registrations
     const pendingUsers = await User.find({ status: 'pending' }).sort({ createdAt: -1 });
     pendingUsers.forEach(user => {
@@ -554,7 +575,7 @@ const getNotifications = asyncHandler(async (req, res) => {
             person_name: `${user.firstName} ${user.lastName}`,
             title: "New Registration",
             image: user.profile?.photoUrl || user.photo || "",
-            date: user.createdAt, // Send ISO date, frontend can format
+            date: formatDate(user.createdAt),
             linkId: user._id // Useful for frontend navigation
         });
     });
@@ -575,7 +596,7 @@ const getNotifications = asyncHandler(async (req, res) => {
                 person_name: `${payment.user.firstName} ${payment.user.lastName}`,
                 title: `Payment for ${payment.course ? payment.course.title : 'Course'}`,
                 image: payment.user.photo || "",
-                date: payment.createdAt,
+                date: formatDate(payment.createdAt),
                 linkId: payment._id
             });
         }
@@ -592,7 +613,7 @@ const getNotifications = asyncHandler(async (req, res) => {
                 person_name: `${course.instructor.firstName} ${course.instructor.lastName}`,
                 title: `Course Approval: ${course.title}`,
                 image: course.instructor.photo || "",
-                date: course.createdAt, // or updatedAt
+                date: formatDate(course.createdAt),
                 linkId: course._id
             });
         }
