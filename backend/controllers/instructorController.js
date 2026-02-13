@@ -255,13 +255,17 @@ const getInstructorDashboard = asyncHandler(async (req, res) => {
 // @route   POST /api/instructor/:id/courses
 // @access  Private/Instructor
 const proposeCourse = asyncHandler(async (req, res) => {
-    const { title, description, price, level, durationMonths } = req.body;
+    const { title, description, shortDescription, fullDescription, price, level, durationMonths, terms, image } = req.body;
     const course = await Course.create({
         title,
         description,
+        shortDescription,
+        fullDescription,
         price,
         level,
         durationMonths,
+        terms,
+        image,
         instructor: req.params.id,
         status: 'pending',
         slug: title.toLowerCase().replace(/ /g, '-') + '-' + Date.now()

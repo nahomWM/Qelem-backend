@@ -78,10 +78,16 @@ const updateProfile = asyncHandler(async (req, res) => {
 
         const updatedUser = await user.save();
         res.json({
-            id: updatedUser._id,
-            fullName: `${updatedUser.firstName} ${updatedUser.lastName}`,
+            first_name: updatedUser.firstName,
+            last_name: updatedUser.lastName,
             email: updatedUser.email,
-            photo: updatedUser.photo
+            phone: updatedUser.phoneNumber,
+            role: "Student",
+            location: updatedUser.location || "Addis Ababa, AA",
+            photo: updatedUser.photo || "",
+            bio: updatedUser.bio || "",
+            linkedin: updatedUser.linkedin || "",
+            github: updatedUser.github || "",
         });
     } else {
         res.status(404);
@@ -383,22 +389,21 @@ const getStudentProfileFull = asyncHandler(async (req, res) => {
         id: user._id,
         first_name: user.firstName,
         last_name: user.lastName,
-        email_address: user.email,
+        email: user.email,
+        phone: user.phoneNumber,
         username: user.username,
-        phoneNumber: user.phoneNumber,
         education_level: user.educationLevel,
-        location: user.location || 'Addis Ababa, AA',
-        enrolled: true,
+        location: user.location || user.city || 'Addis Ababa, AA',
+        role: "Student",
+        enrolled: enrollments.length > 0,
         registration_date: user.createdAt,
         overall_progress: overall_progress,
         applied_courses: applied_courses,
-        profile: {
-            photo: user.photo || null,
-            bio: user.bio || '',
-            linkedin: user.linkedin || '',
-            github: user.github || '',
-            skills: user.skills || []
-        }
+        photo: user.photo || "",
+        bio: user.profile?.bio || "",
+        linkedin: user.profile?.linkedin || "",
+        github: user.profile?.github || "",
+        skills: user.profile?.skills || []
     });
 });
 

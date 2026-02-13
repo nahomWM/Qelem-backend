@@ -9,16 +9,18 @@ const getCourses = asyncHandler(async (req, res) => {
         .select('title category shortDescription fullDescription durationMonths price image')
         .populate('instructor', 'username firstName lastName');
 
-    // Map durationMonths to duration for consistency with request
-    const formattedCourses = courses.map(course => ({
-        id: course._id,
-        title: course.title,
-        category: course.category,
-        description: course.shortDescription || course.description,
-        image: course.image,
-        duration: `${course.durationMonths} months`,
-        price: course.price
-    }));
+    // Map durationMonths to duration and ensure description/image alignment
+    const formattedCourses = courses.map(course => {
+        const imagePath = course.image ? (course.image.startsWith('http') ? course.image : `${req.protocol}://${req.get('host')}${course.image.startsWith('/') ? '' : '/'}${course.image}`) : '';
+        return {
+            id: course._id,
+            title: course.title,
+            duration: `${course.durationMonths} months`,
+            price: course.price,
+            description: course.shortDescription || course.description,
+            image: imagePath
+        };
+    });
 
     res.json(formattedCourses);
 });
@@ -31,27 +33,29 @@ const getCourseById = asyncHandler(async (req, res) => {
         .populate('instructor', 'username firstName lastName email');
 
     if (course) {
-        // Format outline
+        // Format outline to use topic descriptions for content
         const outline = course.terms.map((term, index) => ({
-            id: index + 1,
             term: term.termNumber,
             title: term.title,
-            content: term.topics.map(t => t.title).join(', ') // Joined titles as content
+            content: term.topics.map(t => t.description || t.title).join(' ')
         }));
+
+        const imagePath = course.image ? (course.image.startsWith('http') ? course.image : `${req.protocol}://${req.get('host')}${course.image.startsWith('/') ? '' : '/'}${course.image}`) : '';
+        const videoPath = course.introVideo ? (course.introVideo.startsWith('http') ? course.introVideo : `${req.protocol}://${req.get('host')}${course.introVideo.startsWith('/') ? '' : '/'}${course.introVideo}`) : '';
 
         res.json({
             id: course._id,
             title: course.title,
-            description: course.fullDescription || course.description,
             skills: course.skills,
             duration: `${course.durationMonths} months`,
             price: course.price,
-            was_price: course.wasPrice,
             instructor: `${course.instructor.firstName} ${course.instructor.lastName}`,
             level: course.level,
-            image: course.image,
-            intro_video: course.introVideo,
-            outline: outline
+            description: course.fullDescription || course.description,
+            image: imagePath,
+            intro_video: videoPath,
+            outline: outline,
+            was_price: course.wasPrice
         });
     } else {
         res.status(404);

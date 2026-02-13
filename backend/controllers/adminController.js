@@ -248,12 +248,15 @@ const getAdminCourses = asyncHandler(async (req, res) => {
         .sort({ createdAt: -1 });
 
     // Ensure image and description are returned as requested
-    res.json(courses.map(course => ({
-        ...course._doc,
-        id: course._id,
-        description: course.shortDescription || course.description,
-        image: course.image
-    })));
+    res.json(courses.map(course => {
+        const imagePath = course.image ? (course.image.startsWith('http') ? course.image : `${req.protocol}://${req.get('host')}${course.image.startsWith('/') ? '' : '/'}${course.image}`) : '';
+        return {
+            ...course._doc,
+            id: course._id,
+            description: course.shortDescription || course.description,
+            image: imagePath
+        };
+    }));
 });
 
 // @desc    Create course (Admin)
@@ -371,7 +374,7 @@ const getPendingUsers = asyncHandler(async (req, res) => {
 // @desc    Approve user account and payment
 // @route   PUT /api/admin/users/:id/approve
 // @access  Private/Admin
-const approveUser = asyncHandler(async (req, res) => {
+const approveUser = asyncHandler(async (req, res, next) => {
     const user = await User.findById(req.params.id);
     if (user) {
         user.status = 'active';
@@ -555,14 +558,10 @@ const getNotifications = asyncHandler(async (req, res) => {
 
     const formatDate = (date) => {
         if (!date) return "";
-        return new Date(date).toLocaleString('en-US', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true,
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
-        });
+        const d = new Date(date);
+        const time = d.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+        const dayMonthYear = d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        return `${time} ${dayMonthYear} ,`;
     };
 
     // 1. Pending Registrations
@@ -576,6 +575,7 @@ const getNotifications = asyncHandler(async (req, res) => {
             title: "New Registration",
             image: user.profile?.photoUrl || user.photo || "",
             date: formatDate(user.createdAt),
+            createdAt: user.createdAt,
             linkId: user._id // Useful for frontend navigation
         });
     });
@@ -597,6 +597,7 @@ const getNotifications = asyncHandler(async (req, res) => {
                 title: `Payment for ${payment.course ? payment.course.title : 'Course'}`,
                 image: payment.user.photo || "",
                 date: formatDate(payment.createdAt),
+                createdAt: payment.createdAt,
                 linkId: payment._id
             });
         }
@@ -608,21 +609,46 @@ const getNotifications = asyncHandler(async (req, res) => {
         if (course.instructor) {
             notifications.push({
                 id: course._id,
-                type: "COURSE_CREATION_REQUEST", // Or Update
+                type: "COURSE_CREATION_REQUEST",
                 role: "instructor",
                 person_name: `${course.instructor.firstName} ${course.instructor.lastName}`,
                 title: `Course Approval: ${course.title}`,
                 image: course.instructor.photo || "",
                 date: formatDate(course.createdAt),
+                createdAt: course.createdAt,
                 linkId: course._id
             });
         }
     });
 
-    // Sort all by date desc
-    notifications.sort((a, b) => new Date(b.date) - new Date(a.date));
+    // 4. Course Update Requests (Revisions)
+    const CourseRevision = require('../models/CourseRevision');
+    const pendingRevisions = await CourseRevision.find({ status: 'pending' }).populate('instructorId', 'firstName lastName photo role').populate('courseId', 'title').sort({ createdAt: -1 });
+    pendingRevisions.forEach(revision => {
+        if (revision.instructorId) {
+            notifications.push({
+                id: revision._id,
+                type: "COURSE_UPDATE_REQUEST",
+                role: "instructor",
+                person_name: `${revision.instructorId.firstName} ${revision.instructorId.lastName}`,
+                title: `Revision for: ${revision.courseId ? revision.courseId.title : 'Course'}`,
+                image: revision.instructorId.photo || "",
+                date: formatDate(revision.createdAt),
+                createdAt: revision.createdAt,
+                linkId: revision._id
+            });
+        }
+    });
 
-    res.json(notifications);
+    // Sort all by date desc (using the actual Date objects if available, or parsing the ISO strings)
+    notifications.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    // Remove the extra createdAt field before sending if we want to be strictly clean,
+    // but the user didn't specify it *shouldn't* be there, and it's helpful.
+    // However, to match the "Blue" format exactly, let's remove it.
+    const cleanNotifications = notifications.map(({ createdAt, ...rest }) => rest);
+
+    res.json(cleanNotifications);
 });
 
 module.exports = {

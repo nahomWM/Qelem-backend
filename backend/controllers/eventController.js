@@ -6,18 +6,21 @@ const Event = require('../models/Event');
 // @access  Public
 const getEvents = asyncHandler(async (req, res) => {
     const events = await Event.find({});
-    res.json(events.map(event => ({
-        id: event._id,
-        name: event.name,
-        date: event.date,
-        time: event.time,
-        locationType: event.locationType,
-        status: event.status,
-        category: event.category,
-        image: event.image,
-        description: event.description,
-        deadline: event.deadline
-    })));
+    res.json(events.map(event => {
+        const imagePath = event.image ? (event.image.startsWith('http') ? event.image : `${req.protocol}://${req.get('host')}${event.image.startsWith('/') ? '' : '/'}${event.image}`) : '';
+        return {
+            id: event._id,
+            name: event.name,
+            date: event.date,
+            time: event.time,
+            locationType: event.locationType,
+            status: event.status,
+            category: event.category,
+            image: imagePath,
+            description: event.description,
+            deadline: event.deadline
+        };
+    }));
 });
 
 // @desc    Create an event
